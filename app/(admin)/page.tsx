@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { AccessEnvironments } from "@/components/AccessEnvironments";
 import { BarChart } from "@/components/BarChart";
 import { CampaignTraffic } from "@/components/CampaignTraffic";
 import { MemberRetention } from "@/components/MemberRetention";
@@ -145,6 +146,7 @@ export default function DashboardPage() {
         </div>
       )}
       <div className="mt-5 space-y-5">
+        <AccessEnvironments range={range} />
         <CampaignTraffic range={range} />
         <UserInsightsCard />
         <MemberRetention />

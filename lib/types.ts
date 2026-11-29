@@ -247,6 +247,12 @@ export type CampaignVisitDay = {
   visits: number;
 };
 
+export type AccessVisitCount = {
+  device: "pc" | "android" | "ios";
+  client: "app" | "web" | "pwa";
+  visits: number;
+};
+
 export interface DashboardDay {
   day: string;
   members: number;
