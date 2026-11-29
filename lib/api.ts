@@ -7,11 +7,11 @@ import type {
 } from "./changelog";
 import type { Celebrity, CelebrityInput } from "./celebrity";
 import type {
-  AccessVisitCount,
   Admin,
   AiUsageRow,
   AiUsageSummary,
   CampaignVisitDay,
+  CustomerAccessSummary,
   Dashboard,
   UserInsights,
   Entitlement,
@@ -123,8 +123,8 @@ export const api = {
     request<Dashboard>("/admin/dashboard/summary", { query }),
   campaignVisits: (query: { from?: string; to?: string }) =>
     request<CampaignVisitDay[]>("/admin/dashboard/campaign-visits", { query }),
-  accessVisits: (query: { from?: string; to?: string }) =>
-    request<AccessVisitCount[]>("/admin/dashboard/access-visits", { query }),
+  accessCustomers: (query: { from?: string; to?: string }) =>
+    request<CustomerAccessSummary>("/admin/dashboard/access-customers", { query }),
   memberRetention: (query: { from?: string; to?: string }) =>
     request<MemberRetention>("/admin/dashboard/retention", { query }),
 

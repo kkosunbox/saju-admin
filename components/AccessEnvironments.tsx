@@ -1,20 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { QueryState, Stat } from "@/components/ui";
+import { QueryState } from "@/components/ui";
 import { api } from "@/lib/api";
-import { formatNumber } from "@/lib/format";
-import type { AccessVisitCount } from "@/lib/types";
+import { formatNumber, formatPercent } from "@/lib/format";
+import type { CustomerAccessSummary } from "@/lib/types";
+
+type Environment = CustomerAccessSummary["environments"][number];
 
 const DEVICES = [
   ["pc", "PC"],
   ["android", "AOS"],
   ["ios", "iOS"],
-] as const satisfies ReadonlyArray<readonly [AccessVisitCount["device"], string]>;
+] as const satisfies ReadonlyArray<readonly [Environment["device"], string]>;
 
 const CLIENTS = [
   ["app", "앱"],
   ["web", "웹"],
   ["pwa", "웹앱"],
-] as const satisfies ReadonlyArray<readonly [AccessVisitCount["client"], string]>;
+] as const satisfies ReadonlyArray<readonly [Environment["client"], string]>;
 
 export function AccessEnvironments({
   range,
@@ -22,14 +24,25 @@ export function AccessEnvironments({
   range: { from: string; to: string };
 }) {
   const { data, error, isLoading } = useQuery({
-    queryKey: ["access-visits", range],
-    queryFn: () => api.accessVisits(range),
+    queryKey: ["access-customers", range],
+    queryFn: () => api.accessCustomers(range),
   });
-  const devices = { pc: 0, android: 0, ios: 0 };
-  const clients = { app: 0, web: 0, pwa: 0 };
-  for (const { device, client, visits } of data ?? []) {
-    devices[device] += visits;
-    clients[client] += visits;
+
+  const activeCustomers = data?.activeCustomers ?? 0;
+  function customerCount(device: Environment["device"], client: Environment["client"]) {
+    return data?.environments.find((row) => row.device === device && row.client === client)?.customers ?? 0;
+  }
+  const reportedCustomers = customerCount(null, null);
+
+  function customerShare(customers: number) {
+    return (
+      <>
+        <span className="font-semibold">
+          {reportedCustomers > 0 ? formatPercent(customers / activeCustomers) : "—"}
+        </span>
+        <span className="block text-xs text-ink-mute">{formatNumber(customers)}명</span>
+      </>
+    );
   }
 
   return (
@@ -38,27 +51,56 @@ export function AccessEnvironments({
         접속 환경
       </h2>
       <p className="mt-1 text-sm text-ink-mute">
-        선택한 기간의 접속 건수입니다. 같은 브라우저 탭 또는 앱에서 30분 안에 다시 접속하면 1건으로 셉니다.
+        선택한 기간에 활동한 회원과 게스트 중 각 환경을 한 번 이상 이용한 고객의 비율입니다.
+        같은 고객이 여러 환경을 이용하면 각 환경에 포함됩니다.
       </p>
       <QueryState isLoading={isLoading} error={error} isEmpty={false}>
-        <div className="mt-4 grid gap-4 lg:grid-cols-2">
-          <div>
-            <h3 className="mb-2 text-xs font-semibold text-ink-sub">기기</h3>
-            <div className="grid grid-cols-3 gap-2">
-              {DEVICES.map(([key, label]) => (
-                <Stat key={key} label={label} value={formatNumber(devices[key])} />
+        <p className="mt-4 text-sm font-medium tabular-nums">
+          활동 고객 {formatNumber(activeCustomers)}명
+          <span className="ml-2 text-xs font-normal text-ink-mute">
+            환경 기록 {formatNumber(reportedCustomers)}명
+          </span>
+        </p>
+        <div className="mt-2 overflow-x-auto rounded-lg border border-line">
+          <table className="w-full min-w-[26rem] text-sm tabular-nums">
+            <caption className="sr-only">기기와 접속 방식별 이용 고객 수 및 비율</caption>
+            <thead className="bg-canvas text-xs text-ink-sub">
+              <tr>
+                <th scope="col" className="px-3 py-2.5 text-left">기기</th>
+                {CLIENTS.map(([client, label]) => (
+                  <th key={client} scope="col" className="px-3 py-2.5 text-right">{label}</th>
+                ))}
+                <th scope="col" className="px-3 py-2.5 text-right">기기별 합계</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {DEVICES.map(([device, label]) => (
+                <tr key={device}>
+                  <th scope="row" className="px-3 py-2 text-left">{label}</th>
+                  {CLIENTS.map(([client]) => (
+                    <td key={client} className="px-3 py-2 text-right">
+                      {device === "pc" && client === "app" ? "—" : customerShare(customerCount(device, client))}
+                    </td>
+                  ))}
+                  <td className="bg-canvas px-3 py-2 text-right">{customerShare(customerCount(device, null))}</td>
+                </tr>
               ))}
-            </div>
-          </div>
-          <div>
-            <h3 className="mb-2 text-xs font-semibold text-ink-sub">접속 방식</h3>
-            <div className="grid grid-cols-3 gap-2">
-              {CLIENTS.map(([key, label]) => (
-                <Stat key={key} label={label} value={formatNumber(clients[key])} />
-              ))}
-            </div>
-          </div>
+            </tbody>
+            <tfoot className="border-t border-line bg-canvas">
+              <tr>
+                <th scope="row" className="px-3 py-2 text-left">방식별 합계</th>
+                {CLIENTS.map(([client]) => (
+                  <td key={client} className="px-3 py-2 text-right">{customerShare(customerCount(null, client))}</td>
+                ))}
+                <td className="px-3 py-2 text-right">{customerShare(reportedCustomers)}</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
+        <p className="mt-2 text-xs text-ink-mute">
+          합계는 고객별로 중복을 제거합니다. 기기를 확인할 수 없는 접속은 방식별 합계에 포함합니다.
+          환경 비율은 고객별 환경 기록을 수집하기 시작한 뒤부터 확인할 수 있습니다.
+        </p>
       </QueryState>
     </section>
   );
