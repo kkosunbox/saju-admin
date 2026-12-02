@@ -4,7 +4,7 @@ import { api } from "@/lib/api";
 import { formatNumber } from "@/lib/format";
 import type { CampaignChannel } from "@/lib/types";
 
-const CHANNELS = [
+export const CHANNELS = [
   ["instagram_profile", "인스타그램 프로필"],
   ["youtube_profile", "유튜브 프로필"],
   ["instagram_ads", "인스타그램 광고"],

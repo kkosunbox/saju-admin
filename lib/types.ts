@@ -62,6 +62,8 @@ export interface UserDetail {
     signedUpAt: string | null;
     mergedIntoUserId: number | null;
     withdrawalReason: string | null;
+    /** 웹 유입경로. 앱 설치 유입·기록 전 가입자는 null */
+    acquisitionChannel?: CampaignChannel | null;
     createdAt: string;
     updatedAt: string;
   };

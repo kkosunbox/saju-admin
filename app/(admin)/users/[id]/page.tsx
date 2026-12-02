@@ -22,6 +22,7 @@ import {
   Select,
   StatusBadge,
 } from "@/components/ui";
+import { CHANNELS } from "@/components/CampaignTraffic";
 import { api } from "@/lib/api";
 import type { UserDetail } from "@/lib/types";
 import {
@@ -111,6 +112,12 @@ export default function UserDetailPage() {
               ],
               ["마케팅 수신", user.isAllowMarketing ? "동의" : "미동의"],
               ["가입", formatDateTime(user.signedUpAt ?? user.createdAt)],
+              [
+                "유입경로",
+                CHANNELS.find(
+                  ([channel]) => channel === user.acquisitionChannel,
+                )?.[1] ?? "기록 없음",
+              ],
               ["마지막 로그인", formatDateTime(user.lastLoginAt)],
               ["마지막 활동", formatDateTime(user.lastActiveAt)],
               ...(user.mergedIntoUserId
