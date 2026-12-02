@@ -204,7 +204,8 @@ export default function SubscriptionsPage() {
 }
 
 const BENEFIT_KIND: Record<string, string> = {
-  consult: "운알톡",
+  chat: "운알톡 대화",
+  consult: "운알톡 (개편 전 상담)",
   monthly: "월별 상세운세",
   attendance: "출석 2배",
 };
@@ -292,10 +293,18 @@ function BenefitsModal({
                   <Badge tone="green">사용 안 함</Badge>
                 )}
                 <span className="ml-2 text-ink-sub">
-                  운알톡 {data.summary.consultUsed}/{data.summary.consultTotal}
-                  회
+                  운알톡 대화 {data.summary.chatsUsed ?? 0}개
+                  {data.summary.consultUsed > 0 &&
+                    ` · 개편 전 상담 ${data.summary.consultUsed}/${data.summary.consultTotal}회`}
+                  {data.summary.monthlyUsed && " · 월별 상세운세 열람"}
                 </span>
               </div>
+              <p className="text-xs text-ink-mute">
+                구독자는 운알톡 메시지를 하루{" "}
+                {data.summary.chatMessagesPerDay ?? 100}개까지 포인트 없이
+                보냅니다. 포인트 없이 메시지를 보낸 대화마다 한 줄씩 남습니다
+                (2026-12-02 배포 이후부터 기록).
+              </p>
               {data.usage.length ? (
                 <div className="max-h-64 overflow-y-auto rounded-lg border border-line">
                   <table className="w-full">
@@ -314,7 +323,13 @@ function BenefitsModal({
                           <td className="td">
                             {BENEFIT_KIND[u.kind] ?? u.kind}
                           </td>
-                          <td className="td text-ink-sub">{u.refId}</td>
+                          <td className="td text-ink-sub">
+                            {u.kind === "chat"
+                              ? `대화 #${u.refId}`
+                              : u.kind === "consult"
+                                ? `상담 #${u.refId}`
+                                : u.refId}
+                          </td>
                           <td className="td text-ink-sub">
                             {formatDateTime(u.createdAt)}
                           </td>

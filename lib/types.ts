@@ -204,12 +204,12 @@ export interface Subscription {
   createdAt: string;
 }
 
-/** 구독 혜택 사용 한 건 (운알톡 · 월별 상세운세 · 출석 2배). */
+/** 구독 혜택 사용 한 건 (운알톡 대화 · 개편 전 상담 · 월별 상세운세 · 출석 2배). */
 export interface SubscriptionBenefitUsage {
   id: number;
   periodCount: number;
-  kind: "consult" | "monthly" | "attendance";
-  /** 상담 id · 콘텐츠 키 · 출석 날짜 */
+  kind: "consult" | "chat" | "monthly" | "attendance";
+  /** 개편 전 상담 id · 운알톡 대화 id · 콘텐츠 키 · 출석 날짜 */
   refId: string;
   createdAt: string;
 }
@@ -218,10 +218,16 @@ export interface SubscriptionBenefits {
   periodCount: number;
   summary: {
     active: boolean;
+    /** 개편 전 운알톡 상담 (결제 회차당 20회) */
     consultTotal: number;
     consultUsed: number;
     consultLeft: number;
+    /** 이번 회차에 포인트 없이 메시지를 보낸 운알톡 대화 수. 개편 전 서버 응답에는 없다 */
+    chatsUsed?: number;
+    /** 구독자가 하루에 포인트 없이 보낼 수 있는 메시지 수 */
+    chatMessagesPerDay?: number;
     monthlyContentKey: string;
+    monthlyUsed?: boolean;
     attendanceMultiplier: number;
   };
   usage: SubscriptionBenefitUsage[];
