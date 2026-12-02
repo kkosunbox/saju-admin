@@ -137,6 +137,7 @@ export const api = {
     search?: string;
     minVisitDays?: number;
     maxVisitDays?: number;
+    payment?: string;
   } & SortQuery) => request<Page<UserRow>>("/admin/users", { query }),
   user: (id: number) => request<UserDetail>(`/admin/users/${id}`),
   updateUserStatus: (id: number, status: string) =>

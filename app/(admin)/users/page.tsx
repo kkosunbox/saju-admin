@@ -32,6 +32,9 @@ const VISIT_FILTERS: Record<string, [string, number?, number?]> = {
   "2plus": ["방문 2일+", 2],
   "7plus": ["방문 7일+", 7],
 };
+// 실제 결제(완료·환불) 기준, 테스트 결제 제외
+const PAYMENT_FILTERS = { paid: "결제 고객", unpaid: "미결제 고객" };
+
 const visitOptions = Object.entries(VISIT_FILTERS).map(
   ([key, [label]]) => [key, label] as const,
 );
@@ -41,12 +44,13 @@ export default function UsersPage() {
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const [visits, setVisits] = useState("");
+  const [payment, setPayment] = useState("");
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const [, minVisitDays, maxVisitDays] = VISIT_FILTERS[visits] ?? [];
   const sorting = useSort(() => setPage(1));
   const { data, isLoading, error } = useQuery({
-    queryKey: ["users", page, status, visits, search, sorting.sort],
+    queryKey: ["users", page, status, payment, visits, search, sorting.sort],
     queryFn: () =>
       api.users({
         page,
@@ -55,6 +59,7 @@ export default function UsersPage() {
         search,
         minVisitDays,
         maxVisitDays,
+        payment,
         ...sortQuery(sorting.sort),
       }),
     placeholderData: keepPreviousData,
@@ -84,6 +89,15 @@ export default function UsersPage() {
             }}
             options={labelsOf(USER_STATUS)}
             placeholder="전체 상태"
+          />
+          <Select
+            value={payment}
+            onChange={(value) => {
+              setPayment(value);
+              setPage(1);
+            }}
+            options={PAYMENT_FILTERS}
+            placeholder="전체 결제"
           />
           <div className="relative min-w-0 flex-1 sm:flex-none">
             <Search
