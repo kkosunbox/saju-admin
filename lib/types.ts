@@ -95,9 +95,20 @@ export interface UserDetail {
     };
     consult: {
       used: boolean;
+      /** 운알톡 대화 수 (개편 후). 개편 전 서버 응답에는 없다 */
+      chatCount?: number;
+      /** 대화에서 보낸 메시지 수 */
+      chatMessageCount?: number;
+      /** 대화를 시작한 화면별 대화 수. 운알톡에서 바로 시작했으면 direct */
+      chatSources?: Record<string, number>;
+      /** 포인트로 낸 메시지 수 · 쓴 포인트 (무료 · 구독 메시지는 빠짐) */
+      paidMessageCount?: number;
+      paidPoints?: number;
+      /** 개편 전 1회성 상담: 무료 미리보기 · 결제한 상담 · 그 이어 묻기 */
       previewCount: number;
       answeredCount: number;
       followUpCount: number;
+      /** 마지막으로 대화(상담)를 시작한 시각 */
       lastUsedAt: string | null;
     };
     freeContents?: {

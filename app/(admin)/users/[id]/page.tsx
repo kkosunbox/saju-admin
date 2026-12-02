@@ -328,8 +328,29 @@ export default function UserDetailPage() {
   );
 }
 
+/** 운알톡 대화를 시작한 화면 (서버의 sourceType). */
+const CHAT_SOURCE: Record<string, string> = {
+  direct: "운알톡",
+  daily_fortune: "오늘의 운세",
+  period_fortune: "주·월·연 운세",
+  content: "리포트",
+  tarot: "오늘의 타로",
+};
+
+/** "운알톡 9 · 오늘의 운세 4"처럼 많은 순으로. 대화가 없으면 "-". */
+function chatSourcesText(sources: Record<string, number> | undefined): string {
+  const entries = Object.entries(sources ?? {})
+    .filter(([, count]) => count > 0)
+    .sort((a, b) => b[1] - a[1]);
+  if (entries.length === 0) return "-";
+  return entries
+    .map(([key, count]) => `${CHAT_SOURCE[key] ?? key} ${formatNumber(count)}`)
+    .join(" · ");
+}
+
 function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
   const { dailyFortune: fortune, consult, freeContents } = usage;
+  const legacyConsults = consult.previewCount + consult.answeredCount;
   return (
     <section className="card p-5 lg:col-span-2">
       <h2 className="mb-2 text-sm font-semibold">이용 현황</h2>
@@ -359,16 +380,31 @@ function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
               </Badge>,
             ],
             [
-              "상담",
-              `결제 ${formatNumber(consult.answeredCount)}건 · 무료 미리보기 ${formatNumber(consult.previewCount)}건`,
+              "대화",
+              `${formatNumber(consult.chatCount ?? 0)}개 · 메시지 ${formatNumber(consult.chatMessageCount ?? 0)}개`,
             ],
-            ["이어 묻기", `${formatNumber(consult.followUpCount)}회`],
-            ["마지막 이용", formatDateTime(consult.lastUsedAt)],
+            [
+              "포인트 결제",
+              `${formatNumber(consult.paidMessageCount ?? 0)}개 · ${formatNumber(consult.paidPoints ?? 0)}P`,
+            ],
+            ["시작한 화면", chatSourcesText(consult.chatSources)],
+            ["마지막 대화 시작", formatDateTime(consult.lastUsedAt)],
+            ...(legacyConsults > 0
+              ? ([
+                  [
+                    "개편 전 상담",
+                    `결제 ${formatNumber(consult.answeredCount)}건 · 무료 미리보기 ${formatNumber(consult.previewCount)}건 · 이어 묻기 ${formatNumber(consult.followUpCount)}회`,
+                  ],
+                ] as [string, React.ReactNode][])
+              : []),
           ]}
         />
       </div>
       <p className="mt-2 text-xs text-ink-mute">
-        운알톡은 지금 보관 중인 상담만 셉니다. 삭제된 상담은 빠집니다.
+        운알톡 대화 · 메시지는 지금 보관 중인 것만 셉니다(삭제된 대화는 빠짐).
+        포인트 결제는 포인트 내역 기준이라 삭제된 대화의 메시지도 셉니다.
+        메시지는 하루 첫 대화 2개의 처음 2개까지 무료, 구독 중이면 포인트 없이,
+        그 밖엔 5P씩 냅니다.
       </p>
       {freeContents && (
         <div className="mt-4 border-t border-line pt-4">

@@ -223,7 +223,7 @@ export function contentTitle(
 }
 
 const SCREEN_TITLE: Record<string, string> = {
-  "/": "운알톡 (홈)",
+  "/": "홈",
   "/talks": "대화 기록",
   "/content": "리포트",
   "/my": "마이",
@@ -231,8 +231,8 @@ const SCREEN_TITLE: Record<string, string> = {
   "/fortune": "운세",
   "/compatibility": "궁합",
   "/combined": "종합 풀이",
-  "/consult": "운알톡 상담",
-  "/consult/history": "상담 기록",
+  "/consult": "운알톡",
+  "/consult/history": "운알톡 대화 기록",
   "/wallet": "포인트 지갑",
   "/charge": "포인트 충전",
   "/subscribe": "구독하기",
@@ -270,6 +270,13 @@ const SCREEN_TITLE: Record<string, string> = {
 const ACTION_TITLE: Record<string, string> = {
   consult_ask_login_required: "운알톡 질문 → 로그인 필요",
   consult_ask: "운알톡 질문 보냄",
+  content_popup_ask: "리포트에서 운알톡 질문",
+  content_popup_ask_login_required: "리포트 질문 → 로그인 필요",
+  inline_chat_start: "오늘의 운세에서 운알톡 대화 시작",
+  inline_chat_reply: "오늘의 운세에서 운알톡 이어 말함",
+  chat_login_required: "운알톡 대화 → 로그인 필요",
+  chat_source_open: "운알톡 → 대화를 시작한 화면 열기",
+  chat_cost_subscribe: "운알톡 메시지 비용 안내 → 구독하기",
   fortune_signup_shown: "가입 안내 창 뜸",
   free_content_draw_completed: "뽑기 완료",
   consult_ask_resumed: "로그인 후 질문 이어서 보냄",
@@ -305,9 +312,28 @@ const ACTION_TITLE: Record<string, string> = {
   login_prompt_click_email: "가입 시트 → 이메일",
 };
 
+/** 운알톡 답 아래 추천 리포트 (saju-app consult/parts REPORT_REC의 key). */
+const CHAT_SUGGEST_TITLE: Record<string, string> = {
+  "theme-love": "연애·결혼 운세",
+  "theme-money": "재물 운세",
+  "theme-career": "직업·적성 운세",
+  crush: "그 사람의 속마음",
+  spouse: "미래 배우자 리포트",
+  lucky: "길일 찾기",
+  life: "평생운 · 10년 대운",
+  child: "우리 아이 사주",
+  compat: "궁합",
+};
+
 /** 행동 이름. 모르는 행동은 그대로 둔다. */
 export function actionTitle(action: string): string {
-  return ACTION_TITLE[action] ?? action;
+  const fixed = ACTION_TITLE[action];
+  if (fixed) return fixed;
+  if (action.startsWith("chat_suggest_")) {
+    const key = action.slice("chat_suggest_".length);
+    return `운알톡 추천 → ${CHAT_SUGGEST_TITLE[key] ?? key}`;
+  }
+  return action;
 }
 
 /** 앱 화면 경로의 이름. 모르는 화면은 빈 문자열 (경로만 보인다). */
@@ -316,7 +342,7 @@ export function screenTitle(path: string): string {
   if (fixed) return fixed;
   const [, first, second] = path.split("/");
   if (first === "premium" && second === "theme") return "테마 운세";
-  if (first === "consult" && second) return "운알톡 상담";
+  if (first === "consult" && second) return "운알톡 대화";
   if (first === "fortune-history") return "지난 운세";
   if (first === "profiles" && second) return "프로필 상세";
   if (first === "category") return "카테고리";
@@ -436,6 +462,7 @@ const CONSULT_STEP: Record<string, string> = {
   answer: "답변",
   rest: "나머지 답",
   reply: "이어 묻기",
+  chat: "대화",
 };
 
 export function stepTitle(
