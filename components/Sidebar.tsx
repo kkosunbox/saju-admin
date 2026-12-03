@@ -14,6 +14,7 @@ import {
   Repeat,
   Settings,
   Sparkles,
+  Star,
   TextQuote,
   Users,
   X,
@@ -31,6 +32,7 @@ const GROUPS = [
     items: [
       { href: "/users", label: "고객", icon: Users },
       { href: "/inquiries", label: "문의", icon: MessageSquare },
+      { href: "/feedback", label: "콘텐츠 피드백", icon: Star },
     ],
   },
   {

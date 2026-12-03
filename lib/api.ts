@@ -11,6 +11,8 @@ import type {
   AiUsageRow,
   AiUsageSummary,
   CampaignVisitDay,
+  ContentFeedback,
+  ContentFeedbackSummary,
   CustomerAccessSummary,
   Dashboard,
   UserInsights,
@@ -181,6 +183,13 @@ export const api = {
   inquiries: (query: { page: number; limit: number } & SortQuery) =>
     request<Page<Inquiry>>("/admin/inquiries", { query }),
   inquiry: (id: number) => request<Inquiry>(`/admin/inquiries/${id}`),
+
+  contentFeedback: (query: Query) =>
+    request<Page<ContentFeedback>>("/admin/content-feedback", { query }),
+  contentFeedbackSummary: (query: { from?: string; to?: string }) =>
+    request<ContentFeedbackSummary>("/admin/content-feedback/summary", {
+      query,
+    }),
 
   aiUsage: (query: Query) =>
     request<Page<AiUsageRow>>("/admin/ai-usage", { query }),

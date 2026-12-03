@@ -205,6 +205,9 @@ export function contentTitle(
     if (kind === "crush") return "그 사람의 속마음";
     if (kind === "compat") return "심층 궁합";
     if (kind === "pet") return "반려동물 궁합";
+    if (kind === "child") return "우리 아이 사주";
+    if (kind === "newyear") return "신년운세";
+    if (kind === "monthly") return "월별 상세운세";
     return contentKey;
   }
   if (kind === "theme") return THEME_TITLE[arg] ?? contentKey;
@@ -219,6 +222,7 @@ export function contentTitle(
   if (kind === "compat") return "심층 궁합";
   if (kind === "crush") return "그 사람의 속마음";
   if (kind === "pet") return "반려동물 궁합";
+  if (kind === "child") return "우리 아이 사주";
   return contentKey;
 }
 

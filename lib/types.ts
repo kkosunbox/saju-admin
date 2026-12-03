@@ -388,6 +388,37 @@ export interface PromoRow {
   conversionRate: number;
 }
 
+/** 유료 콘텐츠를 다 본 뒤 남긴 별점 · 한 줄, 또는 넘어감 (열람권마다 하나). */
+export interface ContentFeedback {
+  id: number;
+  userId: number;
+  entitlementId: number;
+  contentKey: string;
+  status: "submitted" | "skipped";
+  rating: number | null;
+  comment: string | null;
+  platform: string | null;
+  createdAt: string;
+  userEmail: string | null;
+}
+
+export interface ContentFeedbackCounts {
+  /** 물어본 수 (별점 남김 + 넘어감) */
+  asked: number;
+  submitted: number;
+  skipped: number;
+  comments: number;
+  averageRating: number | null;
+  /** 별 1~5개를 준 수 (0번이 1개) */
+  ratings: number[];
+}
+
+export interface ContentFeedbackSummary {
+  total: ContentFeedbackCounts;
+  /** content: 테마 · 길일은 키 그대로, 나머지는 종류 (saju, monthly, compat …) */
+  rows: (ContentFeedbackCounts & { content: string })[];
+}
+
 export interface FortuneText {
   id: number;
   section: string;
