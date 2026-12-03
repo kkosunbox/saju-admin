@@ -14,16 +14,19 @@ export type Sort = { key: string; order: SortOrder } | null;
 export function useSort(onChange?: () => void) {
   const [sort, setSort] = useState<Sort>(null);
   const onSort = (key: string, first: SortOrder) => {
-    setSort((current) => {
-      if (!current || current.key !== key) return { key, order: first };
-      if (current.order === first) {
-        return { key, order: first === "asc" ? "desc" : "asc" };
-      }
-      return null;
-    });
+    setSort((current) => nextSort(current, key, first));
     onChange?.();
   };
   return { sort, onSort };
+}
+
+/** 컬럼을 눌렀을 때 다음 정렬. 첫 방향 → 반대 방향 → 정렬 해제. */
+export function nextSort(current: Sort, key: string, first: SortOrder): Sort {
+  if (!current || current.key !== key) return { key, order: first };
+  if (current.order === first) {
+    return { key, order: first === "asc" ? "desc" : "asc" };
+  }
+  return null;
 }
 
 /** 서버 목록 API에 넘기는 정렬 쿼리. 정렬이 없으면 서버 기본 순서. */

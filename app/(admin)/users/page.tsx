@@ -3,10 +3,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
 import { Search } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   labelsOf,
+  Loading,
   PageHeader,
   Pagination,
   QueryState,
@@ -14,9 +15,16 @@ import {
   Badge,
   StatusBadge,
 } from "@/components/ui";
-import { SortTh, sortQuery, useSort } from "@/components/sort";
+import {
+  nextSort,
+  type Sort,
+  type SortOrder,
+  SortTh,
+  sortQuery,
+} from "@/components/sort";
 import { UserInsightsCard } from "@/components/UserInsights";
 import { api } from "@/lib/api";
+import { USERS_LIST_QUERY_KEY } from "@/lib/list-query";
 import {
   formatDateTime,
   formatNumber,
@@ -40,17 +48,69 @@ const visitOptions = Object.entries(VISIT_FILTERS).map(
 );
 
 export default function UsersPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <UsersList />
+    </Suspense>
+  );
+}
+
+// 필터·검색·정렬·페이지는 URL 쿼리에 둔다. 상세에 갔다가 뒤로 와도 그대로 남는다.
+function UsersList() {
   const router = useRouter();
-  const [page, setPage] = useState(1);
-  const [status, setStatus] = useState("");
-  const [visits, setVisits] = useState("");
-  const [payment, setPayment] = useState("");
-  const [input, setInput] = useState("");
-  const [search, setSearch] = useState("");
+  const params = useSearchParams();
+  const queryString = params.toString();
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const status = params.get("status") ?? "";
+  const visits = params.get("visits") ?? "";
+  const payment = params.get("payment") ?? "";
+  const search = params.get("q") ?? "";
+  const sortKey = params.get("sort");
+  const sortOrder = params.get("order");
+  const sort: Sort =
+    sortKey && (sortOrder === "asc" || sortOrder === "desc")
+      ? { key: sortKey, order: sortOrder }
+      : null;
+  const [input, setInput] = useState(search);
+  // 뒤로가기 등으로 URL 검색어가 바뀌면 입력칸도 맞춘다
+  const [shownSearch, setShownSearch] = useState(search);
+  if (shownSearch !== search) {
+    setShownSearch(search);
+    setInput(search);
+  }
   const [, minVisitDays, maxVisitDays] = VISIT_FILTERS[visits] ?? [];
-  const sorting = useSort(() => setPage(1));
+
+  useEffect(() => {
+    sessionStorage.setItem(
+      USERS_LIST_QUERY_KEY,
+      queryString ? `?${queryString}` : "",
+    );
+  }, [queryString]);
+
+  // 값이 바뀌면 URL을 고친다. 페이지 말고 다른 값이 바뀌면 1페이지로.
+  const update = (changes: Record<string, string | number | null>) => {
+    const next = new URLSearchParams(params);
+    if (!("page" in changes)) next.delete("page");
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null || value === "" || (key === "page" && value === 1)) {
+        next.delete(key);
+      } else {
+        next.set(key, String(value));
+      }
+    }
+    const qs = next.toString();
+    router.replace(qs ? `/users?${qs}` : "/users", { scroll: false });
+  };
+  const sorting = {
+    sort,
+    onSort: (key: string, first: SortOrder) => {
+      const value = nextSort(sort, key, first);
+      update({ sort: value?.key ?? null, order: value?.order ?? null });
+    },
+  };
+
   const { data, isLoading, error } = useQuery({
-    queryKey: ["users", page, status, payment, visits, search, sorting.sort],
+    queryKey: ["users", page, status, payment, visits, search, sort],
     queryFn: () =>
       api.users({
         page,
@@ -60,7 +120,7 @@ export default function UsersPage() {
         minVisitDays,
         maxVisitDays,
         payment,
-        ...sortQuery(sorting.sort),
+        ...sortQuery(sort),
       }),
     placeholderData: keepPreviousData,
   });
@@ -77,15 +137,13 @@ export default function UsersPage() {
           className="flex flex-wrap gap-2 border-b border-line p-3"
           onSubmit={(event) => {
             event.preventDefault();
-            setPage(1);
-            setSearch(input.trim());
+            update({ q: input.trim() });
           }}
         >
           <Select
             value={status}
             onChange={(value) => {
-              setStatus(value);
-              setPage(1);
+              update({ status: value });
             }}
             options={labelsOf(USER_STATUS)}
             placeholder="전체 상태"
@@ -93,8 +151,7 @@ export default function UsersPage() {
           <Select
             value={payment}
             onChange={(value) => {
-              setPayment(value);
-              setPage(1);
+              update({ payment: value });
             }}
             options={PAYMENT_FILTERS}
             placeholder="전체 결제"
@@ -119,8 +176,7 @@ export default function UsersPage() {
                 type="button"
                 aria-pressed={visits === key}
                 onClick={() => {
-                  setVisits(key);
-                  setPage(1);
+                  update({ visits: key });
                 }}
                 className={clsx(
                   "inline-flex h-7 items-center rounded-md border px-2.5 text-xs font-semibold",
@@ -222,7 +278,7 @@ export default function UsersPage() {
             page={page}
             total={data.total}
             limit={LIMIT}
-            onChange={setPage}
+            onChange={(value) => update({ page: value })}
           />
         )}
       </div>

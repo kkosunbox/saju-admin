@@ -9,7 +9,7 @@ import {
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Fragment, useState } from "react";
+import { Fragment, useState, useSyncExternalStore } from "react";
 import {
   Badge,
   Empty,
@@ -24,6 +24,7 @@ import {
 } from "@/components/ui";
 import { CHANNELS } from "@/components/CampaignTraffic";
 import { api } from "@/lib/api";
+import { USERS_LIST_QUERY_KEY } from "@/lib/list-query";
 import type { UserDetail } from "@/lib/types";
 import {
   ENTITLEMENT_SOURCE,
@@ -51,6 +52,8 @@ const DEVICE_PLATFORM = {
   pwa: "설치형 웹앱",
 };
 
+const noSubscribe = () => () => {};
+
 export default function UserDetailPage() {
   const id = Number(useParams<{ id: string }>().id);
   const { data, isLoading, error } = useQuery({
@@ -58,6 +61,12 @@ export default function UserDetailPage() {
     queryFn: () => api.user(id),
   });
   const [modal, setModal] = useState<"points" | "status" | null>(null);
+  // 목록에서 쓰던 필터·페이지로 돌아간다
+  const listHref = useSyncExternalStore(
+    noSubscribe,
+    () => `/users${sessionStorage.getItem(USERS_LIST_QUERY_KEY) ?? ""}`,
+    () => "/users",
+  );
 
   if (isLoading) return <Loading />;
   if (error || !data) return <ErrorBox error={error} />;
@@ -66,7 +75,7 @@ export default function UserDetailPage() {
   return (
     <>
       <Link
-        href="/users"
+        href={listHref}
         className="mb-4 inline-flex items-center gap-1 text-sm text-ink-mute hover:text-ink"
       >
         <ArrowLeft size={15} /> 고객 목록
