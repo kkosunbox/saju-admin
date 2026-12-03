@@ -28,6 +28,7 @@ const LIMIT = 30;
 const STATUS: Record<string, string> = {
   submitted: "별점 남김",
   skipped: "넘어감",
+  shown: "답 없음",
 };
 const RATING_OPTIONS: Record<string, string> = {
   "5": "★★★★★ 5",
@@ -86,6 +87,7 @@ export default function FeedbackPage() {
         asked: (row) => row.asked,
         submitted: (row) => row.submitted,
         skipped: (row) => row.skipped,
+        unanswered: (row) => row.unanswered,
         answerRate: answerRate,
         averageRating: (row) => row.averageRating,
         comments: (row) => row.comments,
@@ -105,7 +107,7 @@ export default function FeedbackPage() {
     <>
       <PageHeader
         title="콘텐츠 피드백"
-        description="유료 풀이를 다 읽고 나갈 때 묻는 별점과 한 줄입니다. 열람권마다 한 번 묻고, 안 하고 넘어간 것도 남깁니다."
+        description="유료 풀이를 다 읽고 나갈 때 묻는 별점과 한 줄입니다. 열람권마다 한 번 묻고, 넘어간 것과 답 없이 닫힌 것(창을 띄운 채 앱 종료 등)도 남깁니다."
         actions={
           <DateRange
             from={range.from}
@@ -141,7 +143,7 @@ export default function FeedbackPage() {
           value={total ? formatNumber(total.skipped) : "-"}
           hint={
             total?.asked
-              ? `${formatPercent(total.skipped / total.asked)}`
+              ? `${formatPercent(total.skipped / total.asked)} · 답 없음 ${formatNumber(total.unanswered)}건`
               : undefined
           }
         />
@@ -173,6 +175,7 @@ export default function FeedbackPage() {
                       ["물어봄", "asked"],
                       ["별점 남김", "submitted"],
                       ["넘어감", "skipped"],
+                      ["답 없음", "unanswered"],
                       ["응답률", "answerRate"],
                       ["평균 별점", "averageRating"],
                       ["한 줄", "comments"],
@@ -214,6 +217,9 @@ export default function FeedbackPage() {
                     </td>
                     <td className="td text-right text-ink-sub">
                       {formatNumber(row.skipped)}
+                    </td>
+                    <td className="td text-right text-ink-sub">
+                      {formatNumber(row.unanswered)}
                     </td>
                     <td className="td text-right">
                       {formatPercent(answerRate(row))}
@@ -296,8 +302,8 @@ export default function FeedbackPage() {
                       {contentTitle("", row.contentKey)}
                     </td>
                     <td className="td whitespace-nowrap">
-                      {row.status === "skipped" ? (
-                        <Badge>넘어감</Badge>
+                      {row.status !== "submitted" ? (
+                        <Badge>{STATUS[row.status]}</Badge>
                       ) : (
                         <Stars rating={row.rating ?? 0} />
                       )}

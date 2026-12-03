@@ -392,13 +392,13 @@ export interface PromoRow {
   conversionRate: number;
 }
 
-/** 유료 콘텐츠를 다 본 뒤 남긴 별점 · 한 줄, 또는 넘어감 (열람권마다 하나). */
+/** 유료 콘텐츠를 다 본 뒤 남긴 별점 · 한 줄, 넘어감, 또는 띄웠지만 답 없음 (열람권마다 하나). */
 export interface ContentFeedback {
   id: number;
   userId: number;
   entitlementId: number;
   contentKey: string;
-  status: "submitted" | "skipped";
+  status: "shown" | "submitted" | "skipped";
   rating: number | null;
   comment: string | null;
   platform: string | null;
@@ -407,10 +407,12 @@ export interface ContentFeedback {
 }
 
 export interface ContentFeedbackCounts {
-  /** 물어본 수 (별점 남김 + 넘어감) */
+  /** 물어본 수 = 창을 띄운 수 (별점 남김 + 넘어감 + 답 없음) */
   asked: number;
   submitted: number;
   skipped: number;
+  /** 창을 띄웠지만 답 없이 닫힘 (앱 종료 등) */
+  unanswered: number;
   comments: number;
   averageRating: number | null;
   /** 별 1~5개를 준 수 (0번이 1개) */
