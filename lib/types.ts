@@ -122,6 +122,10 @@ export interface UserDetail {
       /** 이 기능 전에 만든 서버 응답에는 없다 */
       tarot?: { used: boolean; drawnToday: boolean };
       talisman: { used: boolean; drawnToday: boolean };
+      /** 주간 · 월간 · 연간 운세를 본 기록 (2026-12-04부터, 그 전 서버 응답에는 없다) */
+      weekly?: { used: boolean; drawnToday: boolean };
+      monthly?: { used: boolean; drawnToday: boolean };
+      yearly?: { used: boolean; drawnToday: boolean };
     };
   };
 }

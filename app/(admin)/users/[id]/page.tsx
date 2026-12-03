@@ -468,6 +468,24 @@ function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
                   drawnToday={freeContents.talisman.drawnToday}
                 />,
               ],
+              ...(
+                [
+                  ["weekly", "주간 운세"],
+                  ["monthly", "월간 운세"],
+                  ["yearly", "연간 운세"],
+                ] as const
+              ).map(
+                ([key, label]) =>
+                  [
+                    label,
+                    <FreeContentBadge
+                      key={key}
+                      used={freeContents[key]?.used ?? false}
+                      drawnToday={freeContents[key]?.drawnToday}
+                      viewed
+                    />,
+                  ] as [string, React.ReactNode],
+              ),
             ]}
           />
         </div>
@@ -612,13 +630,19 @@ function FirstDayScreens({ userId }: { userId: number }) {
 function FreeContentBadge({
   used,
   drawnToday,
+  viewed = false,
 }: {
   used: boolean;
   drawnToday?: boolean;
+  /** 뽑기 없이 보기만 하는 콘텐츠 (주간 · 월간 · 연간 운세) */
+  viewed?: boolean;
 }) {
+  const [done, none] = viewed
+    ? ["봄", "본 기록 없음"]
+    : ["뽑음", "뽑기 기록 없음"];
   return (
     <Badge tone={used ? "blue" : "gray"}>
-      {drawnToday ? "오늘 뽑음" : used ? "뽑음" : "뽑기 기록 없음"}
+      {drawnToday ? `오늘 ${done}` : used ? done : none}
     </Badge>
   );
 }
