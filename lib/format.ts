@@ -282,6 +282,8 @@ const ACTION_TITLE: Record<string, string> = {
   chat_source_open: "운알톡 → 대화를 시작한 화면 열기",
   chat_cost_subscribe: "운알톡 메시지 비용 안내 → 구독하기",
   fortune_signup_shown: "가입 안내 창 뜸",
+  unlock_charge_first_pack: "결제 창 → 첫 충전 1+1 상품 고름",
+  unlock_charge_small_pack: "결제 창 → 1+1 대신 작은 상품 고름",
   free_content_draw_completed: "뽑기 완료",
   consult_ask_resumed: "로그인 후 질문 이어서 보냄",
   fortune_ask: "오늘의 운세에서 운알톡 질문",
