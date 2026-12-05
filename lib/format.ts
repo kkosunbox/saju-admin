@@ -284,6 +284,13 @@ const ACTION_TITLE: Record<string, string> = {
   fortune_signup_shown: "가입 안내 창 뜸",
   unlock_charge_first_pack: "결제 창 → 첫 충전 1+1 상품 고름",
   unlock_charge_small_pack: "결제 창 → 1+1 대신 작은 상품 고름",
+  unlock_charge_pack: "결제 창 → 충전 상품 고름",
+  unlock_sheet_open: "결제 창 열림",
+  unlock_sheet_confirm: "결제 창 → 보유 알로 열기",
+  unlock_sheet_wallet: "결제 창 → 다른 충전 상품 보기",
+  // 미래 배우자 결제 전 화면 A/B (saju-app services/experiments.ts)
+  spouse_preview_a: "미래 배우자 잠긴 화면 (A: 열기 버튼 위 · 미리보기 아래)",
+  spouse_preview_b: "미래 배우자 잠긴 화면 (B: 12-04 이전 화면)",
   free_content_draw_completed: "뽑기 완료",
   consult_ask_resumed: "로그인 후 질문 이어서 보냄",
   fortune_ask: "오늘의 운세에서 운알톡 질문",
