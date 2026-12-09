@@ -453,6 +453,13 @@ function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
                 />,
               ],
               [
+                "내 신살 보기",
+                <FreeContentBadge
+                  key="sinsal"
+                  used={freeContents.sinsal ?? false}
+                />,
+              ],
+              [
                 "오늘의 타로",
                 <FreeContentBadge
                   key="tarot"

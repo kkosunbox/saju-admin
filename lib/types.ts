@@ -119,6 +119,7 @@ export interface UserDetail {
       celebrityMatch?: boolean;
       /** 이 기능 전에 만든 서버 응답에는 없다 */
       dayStem?: boolean;
+      sinsal?: boolean;
       /** 이 기능 전에 만든 서버 응답에는 없다 */
       tarot?: { used: boolean; drawnToday: boolean };
       talisman: { used: boolean; drawnToday: boolean };
