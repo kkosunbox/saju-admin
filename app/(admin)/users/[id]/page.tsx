@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  keepPreviousData,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -19,10 +20,12 @@ import {
   labelsOf,
   Loading,
   Modal,
+  Pagination,
   Select,
   StatusBadge,
 } from "@/components/ui";
 import { CHANNELS } from "@/components/CampaignTraffic";
+import { ConsultTable, ConsultTranscript } from "@/components/Consults";
 import { api } from "@/lib/api";
 import { USERS_LIST_QUERY_KEY } from "@/lib/list-query";
 import type { UserDetail } from "@/lib/types";
@@ -45,6 +48,7 @@ import {
 } from "@/lib/format";
 
 const POINT_LIMIT = 30;
+const CONSULT_LIMIT = 10;
 const DEVICE_PLATFORM = {
   ios: "iOS 앱",
   android: "Android 앱",
@@ -241,6 +245,8 @@ export default function UserDetailPage() {
       </section>
 
       <FirstDayScreens userId={id} />
+
+      <UserConsults userId={id} />
 
       <section className="card mt-4 overflow-hidden">
         <h2 className="border-b border-line px-5 py-3.5 text-sm font-semibold">
@@ -734,6 +740,50 @@ function PointHistory({ userId }: { userId: number }) {
             </div>
           )}
         </>
+      )}
+    </section>
+  );
+}
+
+/** 이 회원의 운알톡 대화. 행을 누르면 원문(열람 기록이 남음) */
+function UserConsults({ userId }: { userId: number }) {
+  const [page, setPage] = useState(1);
+  const [openId, setOpenId] = useState<number | null>(null);
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["user-consults", userId, page],
+    queryFn: () => api.consults({ userId, page, limit: CONSULT_LIMIT }),
+    placeholderData: keepPreviousData,
+  });
+  return (
+    <section className="card mt-4 overflow-hidden">
+      <h2 className="border-b border-line px-5 py-3.5 text-sm font-semibold">
+        운알톡 대화
+      </h2>
+      {isLoading ? (
+        <Loading />
+      ) : error ? (
+        <div className="p-4">
+          <ErrorBox error={error} />
+        </div>
+      ) : !data?.items.length ? (
+        <Empty>보관 중인 운알톡 대화가 없습니다.</Empty>
+      ) : (
+        <>
+          <ConsultTable
+            items={data.items}
+            onOpen={setOpenId}
+            showMember={false}
+          />
+          <Pagination
+            page={page}
+            total={data.total}
+            limit={CONSULT_LIMIT}
+            onChange={setPage}
+          />
+        </>
+      )}
+      {openId !== null && (
+        <ConsultTranscript id={openId} onClose={() => setOpenId(null)} />
       )}
     </section>
   );

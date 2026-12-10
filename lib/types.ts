@@ -476,3 +476,50 @@ export interface PushCampaign {
   createdAt: string;
   completedAt: string | null;
 }
+
+/** 운알톡 대화 한 건 (원문 제외). source: 시작한 화면, direct는 운알톡에서 바로 */
+export interface ConsultRow {
+  id: number;
+  userId: number;
+  userEmail: string | null;
+  status: "chat" | "answered" | "preview";
+  topic: string;
+  topicLabel: string;
+  risk: "none" | "concern" | "crisis" | string;
+  profileNickname: string | null;
+  source: string;
+  sourceTitle: string | null;
+  messageCount: number;
+  createdAt: string;
+  /** 첫 메시지 앞부분 (목록만) */
+  excerpt?: string | null;
+}
+
+export interface ConsultDetail extends ConsultRow {
+  messages: {
+    question: string;
+    reply: string;
+    createdAt: string | null;
+    /** 이 메시지에 쓴 포인트 (운알톡만) */
+    charged: number | null;
+  }[];
+}
+
+export interface ConsultTopicCounts {
+  conversations: number;
+  messages: number;
+  concern: number;
+  crisis: number;
+}
+
+export interface ConsultSummary {
+  total: ConsultTopicCounts;
+  topics: (ConsultTopicCounts & {
+    topic: string;
+    label: string;
+    users: number;
+  })[];
+  sources: Record<string, number>;
+  statuses: Record<string, number>;
+  topicLabels: [string, string][];
+}

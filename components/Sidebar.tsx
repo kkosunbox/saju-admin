@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageCircleHeart,
   MessageSquare,
   MousePointerClick,
   Repeat,
@@ -33,6 +34,7 @@ const GROUPS = [
       { href: "/users", label: "고객", icon: Users },
       { href: "/inquiries", label: "문의", icon: MessageSquare },
       { href: "/feedback", label: "콘텐츠 피드백", icon: Star },
+      { href: "/consults", label: "운알톡", icon: MessageCircleHeart },
     ],
   },
   {

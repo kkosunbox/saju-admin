@@ -11,6 +11,9 @@ import type {
   AiUsageRow,
   AiUsageSummary,
   CampaignVisitDay,
+  ConsultDetail,
+  ConsultRow,
+  ConsultSummary,
   ContentFeedback,
   ContentFeedbackSummary,
   CustomerAccessSummary,
@@ -190,6 +193,13 @@ export const api = {
     request<ContentFeedbackSummary>("/admin/content-feedback/summary", {
       query,
     }),
+
+  consults: (query: Query) =>
+    request<Page<ConsultRow>>("/admin/consults", { query }),
+  consultSummary: (query: Query) =>
+    request<ConsultSummary>("/admin/consults/summary", { query }),
+  /** 원문을 복호화해 받습니다. 열 때마다 서버에 열람 기록이 남습니다. */
+  consult: (id: number) => request<ConsultDetail>(`/admin/consults/${id}`),
 
   aiUsage: (query: Query) =>
     request<Page<AiUsageRow>>("/admin/ai-usage", { query }),
