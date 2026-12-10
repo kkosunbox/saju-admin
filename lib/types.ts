@@ -502,6 +502,8 @@ export interface ConsultDetail extends ConsultRow {
     createdAt: string | null;
     /** 이 메시지에 쓴 포인트 (운알톡만) */
     charged: number | null;
+    /** 답변 아래 붙은 콘텐츠 카드 (운알톡만) */
+    suggest: { key: string; label: string } | null;
   }[];
 }
 

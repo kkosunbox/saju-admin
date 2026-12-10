@@ -169,6 +169,12 @@ export function ConsultTranscript({
                       <span className="text-ink-mute">(답변 없음)</span>
                     )}
                   </div>
+                  {message.suggest && (
+                    <div className="flex items-center gap-1.5 text-xs text-ink-sub">
+                      <Badge tone="green">콘텐츠 카드</Badge>
+                      {message.suggest.label}
+                    </div>
+                  )}
                   <p className="text-[11px] text-ink-mute">
                     {formatDateTime(message.createdAt)}
                     {message.charged ? ` · ${message.charged}P` : ""}
