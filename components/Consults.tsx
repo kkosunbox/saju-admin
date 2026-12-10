@@ -86,7 +86,10 @@ export function ConsultTable({
                   {row.status !== "chat" && <Badge>개편 전</Badge>}
                 </span>
               </td>
-              <td className="td min-w-72 text-sm [overflow-wrap:anywhere]">
+              <td
+                className="td max-w-80 min-w-48 truncate text-sm"
+                title={row.excerpt ?? undefined}
+              >
                 {row.excerpt || <span className="text-ink-mute">-</span>}
               </td>
               <td className="td text-right">
