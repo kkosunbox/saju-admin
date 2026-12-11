@@ -149,6 +149,10 @@ const CONTENT_TITLE: Record<string, string> = {
   "bundle:life": "인생 패키지",
   consult: "운알톡",
   "day-stem": "MBTI × 일간",
+  day_stem: "MBTI × 일간",
+  sinsal: "내 신살 보기",
+  star_match: "연예인 궁합",
+  star_detail: "연예인 궁합 · 다른 연예인",
 };
 
 const THEME_TITLE: Record<string, string> = {
@@ -326,7 +330,7 @@ const ACTION_TITLE: Record<string, string> = {
   login_prompt_click_email: "가입 시트 → 이메일",
 };
 
-/** 운알톡 답 아래 추천 리포트 (saju-app consult/parts REPORT_REC의 key). */
+/** 운알톡 답 아래 추천 카드 (saju-app consult/ChatTalk suggestRecOf의 track). */
 const CHAT_SUGGEST_TITLE: Record<string, string> = {
   "theme-love": "연애·결혼 운세",
   "theme-money": "재물 운세",
@@ -337,6 +341,22 @@ const CHAT_SUGGEST_TITLE: Record<string, string> = {
   life: "평생운 · 10년 대운",
   child: "우리 아이 사주",
   compat: "궁합",
+  saju: "상세 사주 해석",
+  newyear: "신년운세",
+  monthly: "월별 상세운세",
+  pet: "반려동물 궁합",
+  "day-stem": "MBTI × 일간 (무료)",
+  sinsal: "내 신살 보기 (무료)",
+  "mbti-match": "찰떡 MBTI (무료)",
+  character: "사주 캐릭터 (무료)",
+  "past-life": "전생 테스트 (무료)",
+  tarot: "오늘의 타로 (무료)",
+  talisman: "오늘의 부적 (무료)",
+  star: "연예인 궁합 (무료)",
+  today: "오늘의 운세 (무료)",
+  "fortune-weekly": "주간 운세 (무료)",
+  "fortune-monthly": "월간 운세 (무료)",
+  "fortune-yearly": "연간 운세 (무료)",
 };
 
 /** 행동 이름. 모르는 행동은 그대로 둔다. */
@@ -398,6 +418,13 @@ const ANALYSIS_SCREEN: Record<string, string> = {
   blood: "혈액형",
 };
 
+const TAROT_TOPIC: Record<string, string> = {
+  love: "연애운",
+  money: "재물운",
+  work: "일·학업운",
+  relationship: "인간관계운",
+};
+
 const FORTUNE_TAB: Record<string, string> = {
   daily: "오늘",
   weekly: "주간",
@@ -414,6 +441,10 @@ export function promoScreenTitle(screen: string): string {
   if (screen.startsWith("fortune_")) {
     const tab = FORTUNE_TAB[screen.slice("fortune_".length)];
     return tab ? `운세 · ${tab}` : screen;
+  }
+  if (screen.startsWith("tarot_")) {
+    const topic = TAROT_TOPIC[screen.slice("tarot_".length)];
+    return topic ? `오늘의 타로 · ${topic}` : screen;
   }
   if (screen.startsWith("analysis_")) {
     const label = ANALYSIS_SCREEN[screen.slice("analysis_".length)];
