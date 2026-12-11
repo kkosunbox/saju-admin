@@ -67,7 +67,7 @@ export function formatMetric(
 }
 
 /** `+12%` · `−30%`, 비교할 값이 없으면 null */
-export function changeText(
+function changeText(
   value: number | null,
   base: number | null,
 ): string | null {
@@ -75,4 +75,28 @@ export function changeText(
   if (base === 0) return value === 0 ? "0%" : null;
   const percent = Math.round(((value - base) / base) * 100);
   return `${percent > 0 ? "+" : percent < 0 ? "−" : ""}${Math.abs(percent)}%`;
+}
+
+/** 7일 평균이 이보다 작으면 퍼센트가 과장되므로(1 → 3이 +200%) 차이로 보여 준다 — 서버와 같은 기준 */
+const SMALL_BASE: Record<BriefingMetric["unit"], number> = {
+  count: 10,
+  al: 100,
+  won: 10_000,
+  rating: Infinity,
+};
+
+/** 7일 평균 대비: 퍼센트, 평균이 작거나 별점이면 차이(`+9` · `+3,000원` · `−0.7`) */
+export function vsAvg7(
+  metric: Pick<BriefingMetric, "unit" | "value" | "avg7">,
+): string | null {
+  const { unit, value, avg7 } = metric;
+  if (value === null || avg7 === null) return null;
+  if (avg7 >= SMALL_BASE[unit]) return changeText(value, avg7);
+  const diff = value - avg7;
+  const size =
+    unit === "rating"
+      ? Math.abs(diff).toFixed(1)
+      : formatMetric(unit, Math.abs(diff));
+  if (Number(size.replace(/[^\d.]/g, "")) === 0) return "±0";
+  return `${diff > 0 ? "+" : "−"}${size}`;
 }

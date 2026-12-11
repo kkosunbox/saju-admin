@@ -8,10 +8,10 @@ import { Badge } from "@/components/ui";
 import { api } from "@/lib/api";
 import {
   briefingDate,
-  changeText,
   formatMetric,
   type Briefing,
   type BriefingMetric,
+  vsAvg7,
 } from "@/lib/briefing";
 
 /** 늘면 나쁜 지표 — 화살표 색을 반대로 */
@@ -127,7 +127,7 @@ export function BriefingMetrics({ metrics }: { metrics: BriefingMetric[] }) {
         </thead>
         <tbody>
           {metrics.map((m) => {
-            const change = changeText(m.value, m.avg7);
+            const change = vsAvg7(m);
             return (
               <tr key={m.key} className="border-b border-line last:border-0">
                 <td className="py-2 pr-3 font-medium">{m.label}</td>
@@ -195,7 +195,7 @@ export function LatestBriefingCard() {
                 {formatMetric(m.unit, m.value)}
               </span>
               <span className={clsx("ml-1 text-xs", flagTone(m))}>
-                {changeText(m.value, m.avg7) ?? ""}{" "}
+                {vsAvg7(m) ?? ""}{" "}
                 {m.flag === "up" ? "▲" : "▼"}
               </span>
             </span>
