@@ -111,7 +111,7 @@ export function ConsultTable({
   );
 }
 
-/** 대화 원문. 열 때마다 서버에 열람 기록이 남습니다. */
+/** 대화 원문. */
 export function ConsultTranscript({
   id,
   onClose,
@@ -183,10 +183,6 @@ export function ConsultTranscript({
               ))}
             </ol>
           )}
-          <p className="mt-4 border-t border-line pt-3 text-xs text-ink-mute">
-            민감할 수 있는 내용입니다. 원문을 연 기록이 어드민 조회 기록에
-            남습니다.
-          </p>
         </>
       )}
     </Modal>
