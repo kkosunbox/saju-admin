@@ -49,6 +49,42 @@ export interface FortuneProfile {
   createdAt: string;
 }
 
+/** 탈퇴할 때 지우기 전에 남긴 활동·유형 요약 (닉네임·생일 원본·작성 글 제외). */
+export interface WithdrawalSnapshot {
+  version: 1;
+  takenAt: string;
+  /** 앱을 쓴 KST 날짜 수 */
+  visitDays: number;
+  socialProviders: string[];
+  appDevices: NonNullable<UserDetail["appDevices"]>;
+  balance: number;
+  subscription: {
+    store: string;
+    status: string;
+    priceKrw: number;
+    autoRenew: boolean;
+  } | null;
+  profiles: {
+    relationship: string;
+    isPrimary: boolean;
+    gender: string;
+    /** 탈퇴 시점 만 나이 */
+    age: number | null;
+    mbti: string;
+    mbtiIsEstimated: boolean;
+    /** 일간 (예: 갑목) */
+    dayStem: string | null;
+    hasBirthTime: boolean;
+    createdAt: string;
+  }[];
+  /** 탈퇴 시점의 이용 현황 */
+  usage: UserDetail["usage"];
+  entitlements: { contentKey: string; source: string; createdAt: string }[];
+  readings: { contentKey: string; status: string; createdAt: string }[];
+  counts: { compatibilityRecords: number; pets: number; childSets: number };
+  firstDayScreens: FirstDayScreens["views"];
+}
+
 export interface UserDetail {
   appDevices?: {
     platform: "ios" | "android" | "web" | "pwa";
@@ -70,6 +106,10 @@ export interface UserDetail {
     signedUpAt: string | null;
     mergedIntoUserId: number | null;
     withdrawalReason: string | null;
+    /** 탈퇴 직전 로그인 이메일. 탈퇴하면 email 은 자리표시 주소로 바뀐다 */
+    withdrawalOriginalEmail?: string | null;
+    /** 탈퇴 시점의 활동·유형 요약. 이 기능 이전 탈퇴자는 null */
+    withdrawalSnapshot?: WithdrawalSnapshot | null;
     /** 웹 유입경로. 앱 설치 유입·기록 전 가입자는 null */
     acquisitionChannel?: CampaignChannel | null;
     createdAt: string;

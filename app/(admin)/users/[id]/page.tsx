@@ -28,7 +28,7 @@ import { CHANNELS } from "@/components/CampaignTraffic";
 import { ConsultTable, ConsultTranscript } from "@/components/Consults";
 import { api } from "@/lib/api";
 import { USERS_LIST_QUERY_KEY } from "@/lib/list-query";
-import type { UserDetail } from "@/lib/types";
+import type { UserDetail, WithdrawalSnapshot } from "@/lib/types";
 import {
   ENTITLEMENT_SOURCE,
   contentTitle,
@@ -74,7 +74,12 @@ export default function UserDetailPage() {
 
   if (isLoading) return <Loading />;
   if (error || !data) return <ErrorBox error={error} />;
-  const { user, profile, profiles, appDevices = [] } = data;
+  const { user, profile, profiles } = data;
+  // 탈퇴하면 기록이 지워지므로 탈퇴 시점에 남긴 요약으로 보여 준다
+  const snapshot = user.withdrawalSnapshot ?? null;
+  const appDevices = data.appDevices?.length
+    ? data.appDevices
+    : (snapshot?.appDevices ?? []);
 
   return (
     <>
@@ -111,6 +116,12 @@ export default function UserDetailPage() {
           <InfoRows
             rows={[
               ["이메일", user.email],
+              ...(user.withdrawalOriginalEmail
+                ? ([["탈퇴 전 이메일", user.withdrawalOriginalEmail]] as [
+                    string,
+                    string,
+                  ][])
+                : []),
               ["전화번호", user.phone],
               [
                 "로그인",
@@ -188,12 +199,18 @@ export default function UserDetailPage() {
             <p className="text-sm text-ink-mute">이용 중인 구독 없음</p>
           )}
         </section>
-        <UsageSection usage={data.usage} />
+        <UsageSection
+          usage={snapshot?.usage ?? data.usage}
+          asOf={snapshot?.takenAt}
+        />
       </div>
+
+      {snapshot && <WithdrawalSnapshotSection snapshot={snapshot} />}
 
       <section className="card mt-4 overflow-hidden">
         <h2 className="border-b border-line px-5 py-3.5 text-sm font-semibold">
           최근 접속 환경
+          {snapshot && !data.appDevices?.length ? " · 탈퇴 시점" : ""}
         </h2>
         {appDevices.length ? (
           <div className="overflow-x-auto">
@@ -244,7 +261,7 @@ export default function UserDetailPage() {
         )}
       </section>
 
-      <FirstDayScreens userId={id} />
+      <FirstDayScreens userId={id} kept={snapshot?.firstDayScreens} />
 
       <UserConsults userId={id} />
 
@@ -343,6 +360,187 @@ export default function UserDetailPage() {
   );
 }
 
+const GENDER: Record<string, string> = { female: "여성", male: "남성" };
+
+const READING_STATUS: Record<string, string> = {
+  done: "완료",
+  writing: "쓰는 중",
+  failed: "일부 실패",
+};
+
+/** 탈퇴할 때 지우기 전에 남긴 프로필 유형 · 활동 요약. */
+function WithdrawalSnapshotSection({
+  snapshot,
+}: {
+  snapshot: WithdrawalSnapshot;
+}) {
+  const { counts, subscription } = snapshot;
+  return (
+    <section className="card mt-4 overflow-hidden">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-5 py-3.5">
+        <h2 className="text-sm font-semibold">탈퇴 시점 기록</h2>
+        <span className="text-xs text-ink-mute">
+          {formatDateTime(snapshot.takenAt)} · 닉네임 · 생일 원본 · 작성 글은
+          남기지 않음
+        </span>
+      </div>
+      <div className="grid gap-x-8 px-5 py-2 lg:grid-cols-2">
+        <InfoRows
+          rows={[
+            ["방문 일수", `${formatNumber(snapshot.visitDays)}일`],
+            [
+              "로그인",
+              snapshot.socialProviders
+                .map((provider) => PROVIDER[provider] ?? provider)
+                .join(", ") || "이메일",
+            ],
+            ["남은 포인트", `${formatNumber(snapshot.balance)}P`],
+          ]}
+        />
+        <InfoRows
+          rows={[
+            [
+              "구독",
+              subscription
+                ? `${STORE[subscription.store] ?? subscription.store} · ${formatWon(subscription.priceKrw)} · 자동 갱신 ${subscription.autoRenew ? "켜짐" : "꺼짐"}`
+                : "없음",
+            ],
+            [
+              "궁합 · 가족",
+              `궁합 기록 ${formatNumber(counts.compatibilityRecords)}개 · 반려동물 ${formatNumber(counts.pets)} · 자녀 세트 ${formatNumber(counts.childSets)}`,
+            ],
+          ]}
+        />
+      </div>
+
+      <h3 className="border-t border-line px-5 pt-3.5 text-sm font-semibold">
+        프로필 · {snapshot.profiles.length}개
+      </h3>
+      {snapshot.profiles.length ? (
+        <div className="overflow-x-auto">
+          <table className="w-full">
+            <thead>
+              <tr>
+                {[
+                  "관계",
+                  "성별",
+                  "나이",
+                  "MBTI",
+                  "일간",
+                  "태어난 시각",
+                  "등록일",
+                ].map((label) => (
+                  <th key={label} className="th">
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {snapshot.profiles.map((p, index) => (
+                <tr key={index}>
+                  <td className="td font-semibold">
+                    {PROFILE_RELATIONSHIP[p.relationship] ?? p.relationship}
+                    {p.isPrimary && (
+                      <span className="ml-2">
+                        <Badge tone="blue">대표</Badge>
+                      </span>
+                    )}
+                  </td>
+                  <td className="td">{GENDER[p.gender] ?? p.gender}</td>
+                  <td className="td">{p.age === null ? "-" : `${p.age}세`}</td>
+                  <td className="td">
+                    {p.mbti}
+                    {p.mbtiIsEstimated && (
+                      <span className="ml-1 text-xs text-ink-mute">(추정)</span>
+                    )}
+                  </td>
+                  <td className="td">{p.dayStem ?? "-"}</td>
+                  <td className="td">{p.hasBirthTime ? "입력" : "모름"}</td>
+                  <td className="td text-ink-sub">
+                    {formatDateTime(p.createdAt)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <Empty>프로필이 없었습니다.</Empty>
+      )}
+
+      <div className="grid border-t border-line lg:grid-cols-2 lg:divide-x lg:divide-line">
+        <div>
+          <h3 className="px-5 pt-3.5 text-sm font-semibold">
+            보유 콘텐츠 · {snapshot.entitlements.length}개
+          </h3>
+          {snapshot.entitlements.length ? (
+            <table className="w-full">
+              <thead>
+                <tr>
+                  <th className="th">콘텐츠</th>
+                  <th className="th">경로</th>
+                  <th className="th">열린 날</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snapshot.entitlements.map((row, index) => (
+                  <tr key={index}>
+                    <td className="td" title={row.contentKey}>
+                      {contentTitle("premium_reading", row.contentKey)}
+                    </td>
+                    <td className="td">
+                      {ENTITLEMENT_SOURCE[row.source] ?? row.source}
+                    </td>
+                    <td className="td text-ink-sub">
+                      {formatDateTime(row.createdAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <Empty>열린 유료 콘텐츠가 없었습니다.</Empty>
+          )}
+        </div>
+        <div>
+          <h3 className="px-5 pt-3.5 text-sm font-semibold">
+            유료 풀이 · {snapshot.readings.length}개
+          </h3>
+          {snapshot.readings.length ? (
+            <table className="w-full">
+              <thead>
+                <tr>
+                  <th className="th">콘텐츠</th>
+                  <th className="th">상태</th>
+                  <th className="th">만든 날</th>
+                </tr>
+              </thead>
+              <tbody>
+                {snapshot.readings.map((row, index) => (
+                  <tr key={index}>
+                    <td className="td" title={row.contentKey}>
+                      {contentTitle("premium_reading", row.contentKey)}
+                    </td>
+                    <td className="td">
+                      {READING_STATUS[row.status] ?? row.status}
+                    </td>
+                    <td className="td text-ink-sub">
+                      {formatDateTime(row.createdAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <Empty>쓴 풀이가 없었습니다.</Empty>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** 운알톡 대화를 시작한 화면 (서버의 sourceType). */
 const CHAT_SOURCE: Record<string, string> = {
   direct: "운알톡",
@@ -363,24 +561,45 @@ function chatSourcesText(sources: Record<string, number> | undefined): string {
     .join(" · ");
 }
 
-function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
+/**
+ * `asOf`가 있으면 탈퇴 시점에 남긴 이용 현황이다. 그때의 "오늘"은 지금과 다르니
+ * 오늘 뽑았는지는 보이지 않는다.
+ */
+function UsageSection({
+  usage,
+  asOf,
+}: {
+  usage: UserDetail["usage"];
+  asOf?: string;
+}) {
   const { dailyFortune: fortune, consult, freeContents } = usage;
   const legacyConsults = consult.previewCount + consult.answeredCount;
+  const today = (drawnToday: boolean | undefined) =>
+    asOf ? undefined : drawnToday;
   return (
     <section className="card p-5 lg:col-span-2">
-      <h2 className="mb-2 text-sm font-semibold">이용 현황</h2>
+      <h2 className="mb-2 text-sm font-semibold">
+        이용 현황
+        {asOf ? ` · 탈퇴 시점 (${formatDateTime(asOf)})` : ""}
+      </h2>
       <div className="grid gap-x-8 lg:grid-cols-2">
         <InfoRows
           rows={[
-            [
-              "오늘의 운세",
-              <Badge key="f" tone={fortune.drawnToday ? "blue" : "gray"}>
-                {fortune.drawnToday ? "오늘 뽑음" : "오늘 안 뽑음"}
-              </Badge>,
-            ],
+            ...(asOf
+              ? []
+              : ([
+                  [
+                    "오늘의 운세",
+                    <Badge key="f" tone={fortune.drawnToday ? "blue" : "gray"}>
+                      {fortune.drawnToday ? "오늘 뽑음" : "오늘 안 뽑음"}
+                    </Badge>,
+                  ],
+                ] as [string, React.ReactNode][])),
             ["마지막으로 뽑은 날", formatDate(fortune.lastDrawnDate)],
             [
-              `최근 ${fortune.recentDays}일`,
+              asOf
+                ? `탈퇴 전 ${fortune.recentDays}일`
+                : `최근 ${fortune.recentDays}일`,
               `${formatNumber(fortune.recentDrawnDays)}일 뽑음`,
             ],
             ["누적", `${formatNumber(fortune.drawnDays)}일 뽑음`],
@@ -470,7 +689,7 @@ function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
                 <FreeContentBadge
                   key="tarot"
                   used={freeContents.tarot?.used ?? false}
-                  drawnToday={freeContents.tarot?.drawnToday}
+                  drawnToday={today(freeContents.tarot?.drawnToday)}
                 />,
               ],
               [
@@ -478,7 +697,7 @@ function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
                 <FreeContentBadge
                   key="talisman"
                   used={freeContents.talisman.used}
-                  drawnToday={freeContents.talisman.drawnToday}
+                  drawnToday={today(freeContents.talisman.drawnToday)}
                 />,
               ],
               ...(
@@ -494,7 +713,7 @@ function UsageSection({ usage }: { usage: UserDetail["usage"] }) {
                     <FreeContentBadge
                       key={key}
                       used={freeContents[key]?.used ?? false}
-                      drawnToday={freeContents[key]?.drawnToday}
+                      drawnToday={today(freeContents[key]?.drawnToday)}
                       viewed
                     />,
                   ] as [string, React.ReactNode],
@@ -524,12 +743,19 @@ function elapsed(from: string, at: string): string {
   return `+${hours}시간${minutes % 60 ? ` ${minutes % 60}분` : ""}`;
 }
 
-function FirstDayScreens({ userId }: { userId: number }) {
+/** `kept`: 탈퇴 시점에 남긴 기록. 탈퇴하면 원래 기록은 지워진다. */
+function FirstDayScreens({
+  userId,
+  kept,
+}: {
+  userId: number;
+  kept?: WithdrawalSnapshot["firstDayScreens"];
+}) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["user-first-day-screens", userId],
     queryFn: () => api.userFirstDayScreens(userId),
   });
-  const views = data?.views ?? [];
+  const views = data?.views.length ? data.views : (kept ?? []);
   // 게스트 기록 다음, 회원 기록이 처음 나오는 줄 위에 가입 표시
   const signupAt = views.findIndex(
     (view, index) => !view.guest && index > 0 && views[index - 1].guest,
