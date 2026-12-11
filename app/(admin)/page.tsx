@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AccessEnvironments } from "@/components/AccessEnvironments";
 import { BarChart } from "@/components/BarChart";
+import { LatestBriefingCard } from "@/components/Briefing";
 import { CampaignTraffic } from "@/components/CampaignTraffic";
 import { MemberRetention } from "@/components/MemberRetention";
 import { UserInsightsCard } from "@/components/UserInsights";
@@ -53,6 +54,7 @@ export default function DashboardPage() {
           </>
         }
       />
+      <LatestBriefingCard />
       {isLoading && <Loading />}
       {error && <ErrorBox error={error} />}
       {data && (

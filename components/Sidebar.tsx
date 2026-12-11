@@ -4,6 +4,7 @@ import clsx from "clsx";
 import {
   Bell,
   Bot,
+  ClipboardList,
   CreditCard,
   History,
   LayoutDashboard,
@@ -27,7 +28,12 @@ import { useEffect } from "react";
 import type { Admin } from "@/lib/types";
 
 const GROUPS = [
-  { items: [{ href: "/", label: "대시보드", icon: LayoutDashboard }] },
+  {
+    items: [
+      { href: "/", label: "대시보드", icon: LayoutDashboard },
+      { href: "/briefings", label: "일일 브리핑", icon: ClipboardList },
+    ],
+  },
   {
     label: "고객",
     items: [

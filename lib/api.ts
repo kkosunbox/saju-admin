@@ -5,6 +5,7 @@ import type {
   ChangeNoteInput,
   ChangelogPage,
 } from "./changelog";
+import type { Briefing, BriefingPage } from "./briefing";
 import type { Celebrity, CelebrityInput } from "./celebrity";
 import type {
   Admin,
@@ -255,6 +256,13 @@ export const api = {
     }),
   deleteCelebrity: (id: number) =>
     request<{ id: number }>(`/admin/celebrities/${id}`, { method: "DELETE" }),
+
+  briefings: (query: { page?: number; limit?: number }) =>
+    request<BriefingPage>("/admin/briefings", { query }),
+  latestBriefing: () => request<Briefing | null>("/admin/briefings/latest"),
+  briefing: (date: string) => request<Briefing>(`/admin/briefings/${date}`),
+  regenerateBriefing: (date: string) =>
+    request<Briefing>(`/admin/briefings/${date}/generate`, { method: "POST" }),
 
   changelog: (query: { page?: number; limit?: number; area?: ChangeArea }) =>
     request<ChangelogPage>("/admin/changelog", { query }),
