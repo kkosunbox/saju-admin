@@ -33,6 +33,9 @@ import type {
   PushCampaign,
   PushCampaignKind,
   PushCampaignTarget,
+  PushPlatform,
+  PushSegment,
+  MarketingFilter,
   Setting,
   Subscription,
   SubscriptionBenefits,
@@ -53,6 +56,16 @@ export class ApiError extends Error {
 type Query = Record<string, string | number | boolean | undefined | null>;
 /** 목록 정렬 (없으면 서버 기본 최신순). */
 type SortQuery = { sort?: string; order?: "asc" | "desc" };
+
+/** 푸시 받는 사람: 대상 · 종류 · (고른 고객 | 고객 조건) · 플랫폼 · 수신 동의(안내만) */
+export type PushAudienceBody = {
+  target: PushCampaignTarget;
+  kind: PushCampaignKind;
+  userIds?: number[];
+  segment?: PushSegment;
+  platform?: PushPlatform;
+  marketing?: MarketingFilter;
+};
 
 async function request<T>(
   path: string,
@@ -144,6 +157,9 @@ export const api = {
     minVisitDays?: number;
     maxVisitDays?: number;
     payment?: string;
+    app?: string;
+    marketing?: string;
+    push?: string;
   } & SortQuery) => request<Page<UserRow>>("/admin/users", { query }),
   user: (id: number) => request<UserDetail>(`/admin/users/${id}`),
   updateUserStatus: (id: number, status: string) =>
@@ -225,19 +241,13 @@ export const api = {
       body,
     }),
 
-  pushAudience: (body: {
-    target: PushCampaignTarget;
-    kind: PushCampaignKind;
-    userIds?: number[];
-  }) => request<PushAudience>("/admin/push/audience", { method: "POST", body }),
+  pushAudience: (body: PushAudienceBody) =>
+    request<PushAudience>("/admin/push/audience", { method: "POST", body }),
   pushCampaigns: (query: { page: number; limit: number } & SortQuery) =>
     request<Page<PushCampaign>>("/admin/push/campaigns", { query }),
   pushCampaign: (id: number) =>
     request<PushCampaign>(`/admin/push/campaigns/${id}`),
-  sendPush: (body: {
-    target: PushCampaignTarget;
-    kind: PushCampaignKind;
-    userIds?: number[];
+  sendPush: (body: PushAudienceBody & {
     title?: string;
     body: string;
     url?: string;

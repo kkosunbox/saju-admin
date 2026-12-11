@@ -1,20 +1,40 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import clsx from "clsx";
-import { Search } from "lucide-react";
+import { RotateCcw, Search, Send } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import {
-  labelsOf,
   Loading,
   PageHeader,
   Pagination,
   QueryState,
-  Select,
   Badge,
   StatusBadge,
 } from "@/components/ui";
+import {
+  activeFilterCount,
+  ReachIcon,
+  type UserFilterField,
+  UserFilterPanel,
+  UserReachBadges,
+} from "@/components/UserFilters";
+import {
+  segmentOf,
+  type UserFilterValues,
+  userListQuery,
+} from "@/lib/user-filters";
+
+// 넓은 화면에서 두 줄씩: 상태·접속 환경 / 방문·광고 수신 / 결제·푸시
+const FILTER_FIELDS: UserFilterField[] = [
+  "status",
+  "app",
+  "visits",
+  "marketing",
+  "payment",
+  "push",
+];
 import {
   nextSort,
   type Sort,
@@ -34,18 +54,25 @@ import {
 
 const LIMIT = 20;
 
-// 방문 일수 필터: [라벨, 이상, 이하]
-const VISIT_FILTERS: Record<string, [string, number?, number?]> = {
-  once: ["방문 1일", 1, 1],
-  "2plus": ["방문 2일+", 2],
-  "7plus": ["방문 7일+", 7],
-};
-// 실제 결제(완료·환불) 기준, 테스트 결제 제외
-const PAYMENT_FILTERS = { paid: "결제 고객", unpaid: "미결제 고객" };
-
-const visitOptions = Object.entries(VISIT_FILTERS).map(
-  ([key, [label]]) => [key, label] as const,
-);
+/** 이 필터로 푸시 화면을 연다. 푸시 받을 수 없는 조건이면 null. */
+function pushHref(values: UserFilterValues): string | null {
+  if (["web", "unknown"].includes(values.app) || values.push === "unreachable")
+    return null;
+  const segment = segmentOf(values);
+  const next = new URLSearchParams({ target: segment ? "segment" : "all" });
+  const keep = {
+    status: values.status,
+    q: values.search,
+    visits: values.visits,
+    payment: values.payment,
+    marketing: values.marketing,
+    platform: ["ios", "android"].includes(values.app) ? values.app : "",
+  };
+  for (const [key, value] of Object.entries(keep)) {
+    if (value) next.set(key, value);
+  }
+  return `/push?${next}`;
+}
 
 export default function UsersPage() {
   return (
@@ -61,10 +88,18 @@ function UsersList() {
   const params = useSearchParams();
   const queryString = params.toString();
   const page = Math.max(1, Number(params.get("page")) || 1);
-  const status = params.get("status") ?? "";
-  const visits = params.get("visits") ?? "";
-  const payment = params.get("payment") ?? "";
-  const search = params.get("q") ?? "";
+  const filters: UserFilterValues = {
+    status: params.get("status") ?? "",
+    search: params.get("q") ?? "",
+    visits: params.get("visits") ?? "",
+    payment: params.get("payment") ?? "",
+    app: params.get("app") ?? "",
+    marketing: params.get("marketing") ?? "",
+    push: params.get("push") ?? "",
+  };
+  const { search } = filters;
+  const activeFilters = activeFilterCount(filters, FILTER_FIELDS);
+  const toPush = pushHref(filters);
   const sortKey = params.get("sort");
   const sortOrder = params.get("order");
   const sort: Sort =
@@ -78,7 +113,6 @@ function UsersList() {
     setShownSearch(search);
     setInput(search);
   }
-  const [, minVisitDays, maxVisitDays] = VISIT_FILTERS[visits] ?? [];
 
   useEffect(() => {
     sessionStorage.setItem(
@@ -110,16 +144,12 @@ function UsersList() {
   };
 
   const { data, isLoading, error } = useQuery({
-    queryKey: ["users", page, status, payment, visits, search, sort],
+    queryKey: ["users", page, filters, sort],
     queryFn: () =>
       api.users({
         page,
         limit: LIMIT,
-        status,
-        search,
-        minVisitDays,
-        maxVisitDays,
-        payment,
+        ...userListQuery(filters),
         ...sortQuery(sort),
       }),
     placeholderData: keepPreviousData,
@@ -134,62 +164,79 @@ function UsersList() {
       <UserInsightsCard />
       <div className="card mt-5 overflow-hidden">
         <form
-          className="flex flex-wrap gap-2 border-b border-line p-3"
+          className="space-y-3 border-b border-line p-4"
           onSubmit={(event) => {
             event.preventDefault();
             update({ q: input.trim() });
           }}
         >
-          <Select
-            value={status}
-            onChange={(value) => {
-              update({ status: value });
-            }}
-            options={labelsOf(USER_STATUS)}
-            placeholder="전체 상태"
-          />
-          <Select
-            value={payment}
-            onChange={(value) => {
-              update({ payment: value });
-            }}
-            options={PAYMENT_FILTERS}
-            placeholder="전체 결제"
-          />
-          <div className="relative min-w-0 flex-1 sm:flex-none">
-            <Search
-              size={15}
-              className="absolute top-1/2 left-3 -translate-y-1/2 text-ink-mute"
-            />
-            <input
-              className="input w-full pl-8 sm:w-72"
-              placeholder="검색"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-            />
-          </div>
-          <button className="btn-outline">검색</button>
-          <div className="flex w-full flex-wrap items-center gap-1.5 sm:ml-auto sm:w-auto">
-            {[["", "전체"] as const, ...visitOptions].map(([key, label]) => (
+          <div className="flex items-center gap-2">
+            <div className="relative min-w-0 flex-1 sm:max-w-md">
+              <Search
+                size={15}
+                className="absolute top-1/2 left-3 -translate-y-1/2 text-ink-mute"
+              />
+              <input
+                className="input w-full pl-8"
+                placeholder="회원 번호 · 이메일 · 전화번호 · 닉네임"
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+              />
+            </div>
+            <button className="btn-outline">검색</button>
+            {(activeFilters > 0 || search) && (
               <button
-                key={key}
                 type="button"
-                aria-pressed={visits === key}
+                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-ink-mute hover:text-ink-sub"
                 onClick={() => {
-                  update({ visits: key });
+                  setInput("");
+                  update({
+                    q: null,
+                    ...Object.fromEntries(FILTER_FIELDS.map((field) => [field, null])),
+                  });
                 }}
-                className={clsx(
-                  "inline-flex h-7 items-center rounded-md border px-2.5 text-xs font-semibold",
-                  visits === key
-                    ? "border-navy bg-navy text-white"
-                    : "border-line bg-white text-ink-sub hover:bg-canvas",
-                )}
               >
-                {label}
+                <RotateCcw size={12} /> 필터 초기화
               </button>
-            ))}
+            )}
           </div>
+          <UserFilterPanel
+            values={filters}
+            onChange={(changes) => update(changes as Record<string, string>)}
+            fields={FILTER_FIELDS}
+            columns={2}
+          />
         </form>
+        {data && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-canvas/60 px-4 py-2 text-xs text-ink-mute">
+            <span>
+              <span className="text-sm font-semibold text-ink">
+                {formatNumber(data.total)}
+              </span>
+              명
+              {activeFilters > 0 && ` · 필터 ${activeFilters}개`}
+              {search && ` · "${search}" 검색`}
+            </span>
+            <span className="hidden items-center gap-2 sm:inline-flex">
+              <span className="inline-flex items-center gap-1">
+                <ReachIcon kind="push" /> 푸시 받음
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <ReachIcon kind="marketing" /> 광고 수신 동의
+              </span>
+            </span>
+            {toPush ? (
+              <Link
+                href={toPush}
+                className="ml-auto inline-flex items-center gap-1 font-semibold text-link hover:underline"
+              >
+                <Send size={12} /> 이 조건으로 푸시 보내기
+              </Link>
+            ) : (
+              <span className="ml-auto">이 조건은 푸시 받을 기기가 없어요</span>
+            )}
+          </div>
+        )}
         <QueryState
           isLoading={isLoading}
           error={error}
@@ -210,6 +257,7 @@ function UsersList() {
                   <th className="th">상태</th>
                   <th className="th">이메일</th>
                   <th className="th">로그인</th>
+                  <th className="th">환경 · 수신</th>
                   <SortTh
                     label="포인트"
                     sortKey="balance"
@@ -252,11 +300,25 @@ function UsersList() {
                     <td className="td">
                       <StatusBadge map={USER_STATUS} value={user.status} />
                     </td>
-                    <td className="td text-ink-sub">{user.email ?? "-"}</td>
+                    <td className="td text-ink-sub">
+                      {user.withdrawalOriginalEmail ? (
+                        <>
+                          {user.withdrawalOriginalEmail}
+                          <span className="ml-1 text-xs text-ink-mute">
+                            (탈퇴 전)
+                          </span>
+                        </>
+                      ) : (
+                        (user.email ?? "-")
+                      )}
+                    </td>
                     <td className="td text-ink-sub">
                       {user.providers
                         .map((provider) => PROVIDER[provider] ?? provider)
                         .join(", ") || "-"}
+                    </td>
+                    <td className="td">
+                      <UserReachBadges user={user} />
                     </td>
                     <td className="td text-right font-semibold">
                       {formatNumber(user.balance)}

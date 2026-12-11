@@ -57,6 +57,7 @@ export const PUSH_KIND: Record<string, [string, Tone]> = {
 
 export const PUSH_TARGET: Record<string, string> = {
   users: "선택한 고객",
+  segment: "고객 조건",
   all: "전체",
 };
 

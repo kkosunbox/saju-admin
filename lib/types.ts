@@ -15,6 +15,8 @@ export type UserStatus = "guest" | "active" | "inactive" | "suspended";
 export interface UserRow {
   id: number;
   email: string | null;
+  /** 탈퇴 직전 로그인 이메일. 탈퇴하면 email 은 자리표시 주소로 바뀐다 */
+  withdrawalOriginalEmail?: string | null;
   phone: string | null;
   status: UserStatus;
   nickname: string | null;
@@ -23,6 +25,12 @@ export interface UserRow {
   providers: string[];
   /** 앱을 쓴 KST 날짜 수 (회원 2026-11-19 · 게스트 2026-11-23부터 기록) */
   visitDays: number;
+  /** 쓴 플랫폼 (ios · android · web · pwa): 접속 환경과 푸시 기기 기준 */
+  platforms: string[];
+  /** 푸시를 받는 기기 수 */
+  pushDevices: number;
+  /** 광고성 정보 수신 동의 */
+  isAllowMarketing: boolean;
   lastActiveAt: string | null;
   createdAt: string;
 }
@@ -447,7 +455,18 @@ export interface Setting {
   updatedAt: string;
 }
 
-export type PushCampaignTarget = "users" | "all";
+export type PushCampaignTarget = "users" | "all" | "segment";
+export type PushPlatform = "ios" | "android";
+export type MarketingFilter = "agreed" | "declined";
+
+/** 조건 발송의 고객 조건 (고객 목록 필터의 일부) */
+export interface PushSegment {
+  status?: string;
+  search?: string;
+  minVisitDays?: number;
+  maxVisitDays?: number;
+  payment?: string;
+}
 export type PushCampaignKind = "ad" | "info";
 export type PushCampaignStatus = "sending" | "done" | "failed";
 
@@ -463,6 +482,12 @@ export interface PushCampaign {
   target: PushCampaignTarget;
   kind: PushCampaignKind;
   userIds: number[] | null;
+  /** target=segment 일 때 고객 조건 */
+  segment?: PushSegment | null;
+  /** 보낸 기기 플랫폼. null이면 모든 기기 */
+  platform?: PushPlatform | null;
+  /** 수신 동의 조건. 광고는 항상 agreed */
+  marketing?: MarketingFilter | null;
   title: string | null;
   body: string;
   url: string | null;
