@@ -556,6 +556,8 @@ export interface ConsultRow {
   sourceTitle: string | null;
   messageCount: number;
   createdAt: string;
+  /** 사용자가 지웠거나 탈퇴로 숨겨진 시각. 아직 보이는 대화면 null */
+  deletedAt: string | null;
   /** 첫 메시지 앞부분 (목록만) */
   excerpt?: string | null;
 }
@@ -577,6 +579,8 @@ export interface ConsultTopicCounts {
   messages: number;
   concern: number;
   crisis: number;
+  /** 그중 지운 대화 (사용자 삭제 · 탈퇴) */
+  deleted: number;
 }
 
 export interface ConsultSummary {

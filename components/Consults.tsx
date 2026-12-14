@@ -33,6 +33,16 @@ function RiskBadge({ risk }: { risk: string }) {
   return <Badge tone={tone}>{label}</Badge>;
 }
 
+/** 사용자가 지웠거나 탈퇴로 숨겨진 대화. 사용자에게는 더 이상 보이지 않습니다. */
+function DeletedBadge({ deletedAt }: { deletedAt: string | null }) {
+  if (!deletedAt) return null;
+  return (
+    <span title={`${formatDateTime(deletedAt)} 삭제 (사용자 삭제 또는 탈퇴)`}>
+      <Badge tone="red">삭제됨</Badge>
+    </span>
+  );
+}
+
 function SourceText({ row }: { row: ConsultRow }) {
   const label = CONSULT_SOURCE[row.source] ?? row.source;
   return (
@@ -84,6 +94,7 @@ export function ConsultTable({
                   {row.topicLabel}
                   <RiskBadge risk={row.risk} />
                   {row.status !== "chat" && <Badge>개편 전</Badge>}
+                  <DeletedBadge deletedAt={row.deletedAt} />
                 </span>
               </td>
               <td
@@ -133,6 +144,7 @@ export function ConsultTranscript({
       ) : (
         <>
           <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm">
+            <DeletedBadge deletedAt={data.deletedAt} />
             <Badge tone="blue">{data.topicLabel}</Badge>
             <RiskBadge risk={data.risk} />
             {data.status !== "chat" && (
@@ -144,6 +156,11 @@ export function ConsultTranscript({
             <span className="text-ink-mute">
               {formatDateTime(data.createdAt)}
             </span>
+            {data.deletedAt && (
+              <span className="text-danger">
+                {formatDateTime(data.deletedAt)} 삭제
+              </span>
+            )}
             {data.profileNickname && (
               <span className="text-ink-mute">
                 프로필 {data.profileNickname}

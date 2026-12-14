@@ -21,6 +21,7 @@ import {
 } from "@/components/ui";
 import { api } from "@/lib/api";
 import { formatNumber, formatPercent, kstDate } from "@/lib/format";
+import type { ConsultTopicCounts } from "@/lib/types";
 
 const LIMIT = 30;
 
@@ -61,7 +62,7 @@ export default function ConsultsPage() {
     <>
       <PageHeader
         title="운알톡"
-        description="어떤 고민으로 대화하는지 주제별로 봅니다. 대화를 시작한 날 기준이고, 주제는 대화의 마지막 메시지에서 AI가 고른 것입니다. 지운 대화와 탈퇴한 회원의 대화는 없습니다."
+        description="어떤 고민으로 대화하는지 주제별로 봅니다. 대화를 시작한 날 기준이고, 주제는 대화의 마지막 메시지에서 AI가 고른 것입니다. 사용자가 지운 대화와 탈퇴한 회원의 대화도 함께 세고, 목록에 삭제됨으로 표시합니다."
         actions={
           <DateRange
             from={range.from}
@@ -79,11 +80,7 @@ export default function ConsultsPage() {
           emphasis
           label="대화"
           value={total ? formatNumber(total.conversations) : "-"}
-          hint={
-            total && total.conversations !== chats
-              ? `개편 전 상담 ${formatNumber(total.conversations - chats)}건 포함`
-              : undefined
-          }
+          hint={total ? conversationsHint(total, chats) : undefined}
         />
         <Stat
           label="메시지"
@@ -286,4 +283,17 @@ export default function ConsultsPage() {
       )}
     </>
   );
+}
+
+/** 대화 수에 섞인 것: 개편 전 상담과 지운 대화. */
+function conversationsHint(
+  total: ConsultTopicCounts,
+  chats: number,
+): string | undefined {
+  const parts = [
+    total.conversations !== chats &&
+      `개편 전 상담 ${formatNumber(total.conversations - chats)}건`,
+    total.deleted > 0 && `삭제됨 ${formatNumber(total.deleted)}건`,
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(" · ")} 포함` : undefined;
 }
