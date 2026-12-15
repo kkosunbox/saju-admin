@@ -197,6 +197,13 @@ export interface FirstDayScreens {
   /** 회원이 된 시각, 게스트면 null */
   signedUpAt: string | null;
   recording: boolean;
+  /** 이 기기가 계정이 생기기 전(프로필 입력 전)에 연 화면·행동. 예전 서버 응답에는 없다 */
+  visitorViews?: {
+    path: string;
+    action: string | null;
+    platform: string | null;
+    createdAt: string;
+  }[];
   views: {
     path: string;
     /** 행동 이름, 화면을 연 것이면 null */
@@ -593,4 +600,27 @@ export interface ConsultSummary {
   sources: Record<string, number>;
   statuses: Record<string, number>;
   topicLabels: [string, string][];
+}
+
+/** 계정이 생기기 전 방문자의 유입 퍼널 (GET /admin/visitors/funnel) */
+export interface VisitorFunnelCounts {
+  /** 새 방문자 (기기의 익명 id 수, 예전 계정으로 로그인한 기기 제외) */
+  visitors: number;
+  /** 프로필 입력 화면을 연 방문자 */
+  profileSetup: number;
+  /** 로그인 화면을 연 방문자 */
+  login: number;
+  /** 계정이 생긴 방문자 (프로필 입력 완료 또는 가입) */
+  accounts: number;
+  /** 예전 계정으로 로그인한 기기 */
+  returning: number;
+}
+
+export interface VisitorFunnel {
+  /** 계정으로 이어지지 않은 기록을 지우기까지의 일수 */
+  retentionDays: number;
+  total: VisitorFunnelCounts;
+  days: (VisitorFunnelCounts & { date: string })[];
+  entries: { path: string; visitors: number; accounts: number }[];
+  exits: { path: string; action: string | null; visitors: number }[];
 }

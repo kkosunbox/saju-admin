@@ -30,6 +30,7 @@ import type {
   PromoRow,
   Purchase,
   PushAudience,
+  VisitorFunnel,
   PushCampaign,
   PushCampaignKind,
   PushCampaignTarget,
@@ -219,6 +220,9 @@ export const api = {
     request<Page<AiUsageRow>>("/admin/ai-usage", { query }),
   aiUsageSummary: (query: Query) =>
     request<AiUsageSummary>("/admin/ai-usage/summary", { query }),
+
+  visitorFunnel: (query: Query) =>
+    request<VisitorFunnel>("/admin/visitors/funnel", { query }),
 
   promoSummary: (query: Query) =>
     request<{ rows: PromoRow[] }>("/admin/promo-events/summary", { query }),

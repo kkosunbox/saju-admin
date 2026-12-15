@@ -6,6 +6,7 @@ import {
   Bot,
   ClipboardList,
   CreditCard,
+  Filter,
   History,
   LayoutDashboard,
   LogOut,
@@ -55,6 +56,7 @@ const GROUPS = [
     items: [
       { href: "/push", label: "앱 푸시", icon: Bell },
       { href: "/ai-usage", label: "AI 비용", icon: Bot },
+      { href: "/visitors", label: "유입 퍼널", icon: Filter },
       { href: "/promo", label: "콘텐츠 성과", icon: MousePointerClick },
       { href: "/fortune-texts", label: "문장 은행", icon: TextQuote },
       { href: "/celebrities", label: "천생연분 스타", icon: Sparkles },

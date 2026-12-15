@@ -28,7 +28,11 @@ import { CHANNELS } from "@/components/CampaignTraffic";
 import { ConsultTable, ConsultTranscript } from "@/components/Consults";
 import { api } from "@/lib/api";
 import { USERS_LIST_QUERY_KEY } from "@/lib/list-query";
-import type { UserDetail, WithdrawalSnapshot } from "@/lib/types";
+import type {
+  FirstDayScreens as FirstDayScreensData,
+  UserDetail,
+  WithdrawalSnapshot,
+} from "@/lib/types";
 import {
   ENTITLEMENT_SOURCE,
   contentTitle,
@@ -755,7 +759,15 @@ function FirstDayScreens({
     queryKey: ["user-first-day-screens", userId],
     queryFn: () => api.userFirstDayScreens(userId),
   });
-  const views = data?.views.length ? data.views : (kept ?? []);
+  // 계정이 생기기 전(프로필 입력 전) 이 기기의 기록을 맨 앞에 붙인다
+  const before = (data?.visitorViews ?? []).map((view) => ({
+    ...view,
+    guest: true,
+    visitor: true,
+  }));
+  const views: (FirstDayScreensData["views"][number] & {
+    visitor?: boolean;
+  })[] = [...before, ...(data?.views.length ? data.views : (kept ?? []))];
   // 게스트 기록 다음, 회원 기록이 처음 나오는 줄 위에 가입 표시
   const signupAt = views.findIndex(
     (view, index) => !view.guest && index > 0 && views[index - 1].guest,
@@ -787,8 +799,9 @@ function FirstDayScreens({
         </div>
       ) : !views.length ? (
         <Empty>
-          기록이 없습니다. 게스트가 된 뒤 24시간, 회원으로 가입한 뒤 24시간
-          동안만 남깁니다 (이 기능 이전 계정은 비어 있음).
+          기록이 없습니다. 계정이 생기기 전(가입 전)의 기록과, 게스트가 된 뒤
+          24시간 · 회원으로 가입한 뒤 24시간 동안만 남깁니다 (이 기능 이전
+          계정은 비어 있음).
         </Empty>
       ) : (
         <div className="max-h-[28rem] overflow-auto">
@@ -828,8 +841,16 @@ function FirstDayScreens({
                       {elapsed(views[0].createdAt, view.createdAt)}
                     </td>
                     <td className="td">
-                      <Badge tone={view.guest ? "gray" : "blue"}>
-                        {view.guest ? "게스트" : "회원"}
+                      <Badge
+                        tone={
+                          view.visitor ? "amber" : view.guest ? "gray" : "blue"
+                        }
+                      >
+                        {view.visitor
+                          ? "가입 전"
+                          : view.guest
+                            ? "게스트"
+                            : "회원"}
                       </Badge>
                     </td>
                     <td className="td">
