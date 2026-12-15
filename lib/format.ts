@@ -146,6 +146,7 @@ const CONTENT_TITLE: Record<string, string> = {
   saju: "상세 사주 해석",
   life: "평생운 · 10년 대운",
   spouse: "미래 배우자 리포트",
+  manual: "내 설명서",
   "bundle:life": "인생 패키지",
   consult: "운알톡",
   "day-stem": "MBTI × 일간",
@@ -257,6 +258,7 @@ const SCREEN_TITLE: Record<string, string> = {
   "/character": "사주 캐릭터",
   "/talisman": "오늘의 부적",
   "/spouse": "미래 배우자 리포트",
+  "/manual": "내 설명서",
   "/past-life": "전생 테스트",
   "/day-stem": "MBTI × 일간",
   "/analysis/tarot": "오늘의 타로",
@@ -281,6 +283,13 @@ const ACTION_TITLE: Record<string, string> = {
   consult_ask: "운알톡 질문 보냄",
   content_popup_ask: "리포트에서 운알톡 질문",
   content_popup_ask_login_required: "리포트 질문 → 로그인 필요",
+  // 무료 콘텐츠 결과 아래 운알톡 질문 칩 (saju-app ContentHooks, `${화면}_chip_ask`)
+  day_stem_chip_ask: "일간 결과에서 운알톡 질문",
+  day_stem_chip_ask_login_required: "일간 결과 질문 → 로그인 필요",
+  sinsal_chip_ask: "신살 결과에서 운알톡 질문",
+  sinsal_chip_ask_login_required: "신살 결과 질문 → 로그인 필요",
+  tarot_love_chip_ask: "연애 타로 결과에서 운알톡 질문",
+  tarot_love_chip_ask_login_required: "연애 타로 질문 → 로그인 필요",
   inline_chat_start: "오늘의 운세에서 운알톡 대화 시작",
   inline_chat_reply: "오늘의 운세에서 운알톡 이어 말함",
   chat_login_required: "운알톡 대화 → 로그인 필요",
@@ -337,6 +346,7 @@ const CHAT_SUGGEST_TITLE: Record<string, string> = {
   "theme-career": "직업·적성 운세",
   crush: "그 사람의 속마음",
   spouse: "미래 배우자 리포트",
+  manual: "내 설명서",
   lucky: "길일 찾기",
   life: "평생운 · 10년 대운",
   child: "우리 아이 사주",
@@ -408,6 +418,7 @@ const PROMO_SCREEN: Record<string, string> = {
   combined: "오늘의 운세 · 종합풀이",
   tarot: "타로",
   pet: "반려동물 궁합",
+  manual_report: "내 설명서",
 };
 
 const ANALYSIS_SCREEN: Record<string, string> = {
@@ -464,6 +475,12 @@ const STEP_TITLE: Record<string, Record<string, string>> = {
     portrait: "그 사람",
     mine: "나의 배우자 운",
     timing: "언제 만날까요",
+  },
+  manual: {
+    know: "먼저 알아 둘 것",
+    daily: "평소에, 말을 건넬 때",
+    heart: "마음이 움직일 때",
+    people: "사이마다",
   },
   saju: {
     core: "타고난 성품",
