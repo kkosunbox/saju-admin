@@ -689,6 +689,13 @@ function UsageSection({
                 />,
               ],
               [
+                "내 오행 보기",
+                <FreeContentBadge
+                  key="elements"
+                  used={freeContents.elements ?? false}
+                />,
+              ],
+              [
                 "오늘의 타로",
                 <FreeContentBadge
                   key="tarot"
