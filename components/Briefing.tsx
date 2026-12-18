@@ -134,6 +134,11 @@ export function BriefingMetrics({ metrics }: { metrics: BriefingMetric[] }) {
                 <td className="py-2 pr-3 text-right font-semibold tabular-nums">
                   {formatMetric(m.unit, m.value)}
                   <FlagMark metric={m} />
+                  {m.whole !== undefined && (
+                    <span className="block text-xs font-normal text-ink-mute">
+                      {m.part}/{m.whole}
+                    </span>
+                  )}
                 </td>
                 <td className="py-2 pr-3 text-right tabular-nums text-ink-sub">
                   {formatMetric(m.unit, m.prevDay)}
@@ -144,7 +149,9 @@ export function BriefingMetrics({ metrics }: { metrics: BriefingMetric[] }) {
                 <td
                   className={clsx(
                     "py-2 text-right tabular-nums",
-                    m.flag ? clsx("font-semibold", flagTone(m)) : "text-ink-sub",
+                    m.flag
+                      ? clsx("font-semibold", flagTone(m))
+                      : "text-ink-sub",
                   )}
                 >
                   {change ?? "-"}
@@ -157,9 +164,23 @@ export function BriefingMetrics({ metrics }: { metrics: BriefingMetric[] }) {
           })}
         </tbody>
       </table>
+      {metrics.some((m) => m.key.startsWith("firstDay")) && (
+        <p className="mt-2 text-xs text-ink-mute">
+          첫날 지표와 안내 후 가입률은 그 전날 가입한 계정의 첫 24시간
+          기준입니다. 유입 퍼널은 그날 처음 온 방문자 기준입니다.
+        </p>
+      )}
     </div>
   );
 }
+
+/** 대시보드 브리핑 카드에 늘 보이는 지표 — 나머지는 7일 평균에서 벗어났을 때만 */
+const KEY_METRICS = [
+  "revenueKrw",
+  "paymentRate",
+  "memberConversion",
+  "activeCustomers",
+];
 
 /** 대시보드 맨 위 — 가장 최근 브리핑 */
 export function LatestBriefingCard() {
@@ -168,7 +189,10 @@ export function LatestBriefingCard() {
     queryFn: () => api.latestBriefing(),
   });
   if (isLoading || !data) return null;
-  const flagged = data.metrics.filter((m) => m.flag);
+  const shown = [
+    ...KEY_METRICS.flatMap((key) => data.metrics.filter((m) => m.key === key)),
+    ...data.metrics.filter((m) => m.flag && !KEY_METRICS.includes(m.key)),
+  ];
   return (
     <div className="card mb-5 p-4 sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
@@ -186,17 +210,22 @@ export function LatestBriefingCard() {
         </Link>
       </div>
       <BriefingSummary briefing={data} compact />
-      {flagged.length > 0 && (
+      {shown.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line pt-3 text-sm">
-          {flagged.map((m) => (
+          {shown.map((m) => (
             <span key={m.key} className="text-ink-sub">
               {m.label}{" "}
               <span className="font-semibold text-ink">
                 {formatMetric(m.unit, m.value)}
               </span>
-              <span className={clsx("ml-1 text-xs", flagTone(m))}>
-                {vsAvg7(m) ?? ""}{" "}
-                {m.flag === "up" ? "▲" : "▼"}
+              <span
+                className={clsx(
+                  "ml-1 text-xs",
+                  m.flag ? flagTone(m) : "text-ink-mute",
+                )}
+              >
+                {vsAvg7(m) ?? ""}
+                {m.flag && (m.flag === "up" ? " ▲" : " ▼")}
               </span>
             </span>
           ))}

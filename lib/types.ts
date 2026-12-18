@@ -346,6 +346,40 @@ export interface DashboardDay {
   refundedKrw: number;
   aiCalls: number;
   aiCostKrw: number;
+  /** 그날 들어온 고객 (회원·게스트) */
+  activeCustomers: number;
+  /** 그중 그날 결제한 고객 — 결제율의 분자 */
+  payingCustomers: number;
+}
+
+/**
+ * 행동 지표 하루 — 유입 퍼널은 그날 처음 온 방문자, 첫날 행동은 그날 생긴 계정의 첫 24시간
+ */
+export interface BehaviorDay {
+  day: string;
+  /** 새 방문자 */
+  visitors: number;
+  /** 그중 프로필 입력 화면까지 온 방문자 */
+  profileSetup: number;
+  /** 프로필 입력 화면까지 온 방문자 중 계정이 생긴 방문자 */
+  profileAccounts: number;
+  /** 그날 생긴 계정 (회원·게스트) */
+  accounts: number;
+  /** 첫 24시간 안에 무료 풀이·오늘의 운세를 본 계정 */
+  freeContent: number;
+  /** 프리미엄·운알톡·충전 화면이나 잠금 해제 창을 연 계정 */
+  paidInterest: number;
+  /** 로그인 안내를 본 계정 */
+  loginPrompted: number;
+  /** 그중 24시간 안에 회원이 된 계정 */
+  promptedSignedUp: number;
+  /** 첫 24시간 안에 결제한 계정 */
+  paid: number;
+}
+
+export interface DashboardBehavior {
+  total: Omit<BehaviorDay, "day">;
+  series: BehaviorDay[];
 }
 
 export interface Dashboard {

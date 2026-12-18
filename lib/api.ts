@@ -19,6 +19,7 @@ import type {
   ContentFeedbackSummary,
   CustomerAccessSummary,
   Dashboard,
+  DashboardBehavior,
   UserInsights,
   Entitlement,
   FirstDayScreens,
@@ -138,27 +139,36 @@ export const api = {
 
   dashboard: (query: { from?: string; to?: string; includeTest?: boolean }) =>
     request<Dashboard>("/admin/dashboard/summary", { query }),
+  dashboardBehavior: (query: {
+    from?: string;
+    to?: string;
+    includeTest?: boolean;
+  }) => request<DashboardBehavior>("/admin/dashboard/behavior", { query }),
   campaignVisits: (query: { from?: string; to?: string }) =>
     request<CampaignVisitDay[]>("/admin/dashboard/campaign-visits", { query }),
   accessCustomers: (query: { from?: string; to?: string }) =>
-    request<CustomerAccessSummary>("/admin/dashboard/access-customers", { query }),
+    request<CustomerAccessSummary>("/admin/dashboard/access-customers", {
+      query,
+    }),
   memberRetention: (query: { from?: string; to?: string }) =>
     request<MemberRetention>("/admin/dashboard/retention", { query }),
 
   userInsights: (query: { from?: string; to?: string; status?: string }) =>
     request<UserInsights>("/admin/user-insights", { query }),
-  users: (query: {
-    page: number;
-    limit: number;
-    status?: string;
-    search?: string;
-    minVisitDays?: number;
-    maxVisitDays?: number;
-    payment?: string;
-    app?: string;
-    marketing?: string;
-    push?: string;
-  } & SortQuery) => request<Page<UserRow>>("/admin/users", { query }),
+  users: (
+    query: {
+      page: number;
+      limit: number;
+      status?: string;
+      search?: string;
+      minVisitDays?: number;
+      maxVisitDays?: number;
+      payment?: string;
+      app?: string;
+      marketing?: string;
+      push?: string;
+    } & SortQuery,
+  ) => request<Page<UserRow>>("/admin/users", { query }),
   user: (id: number) => request<UserDetail>(`/admin/users/${id}`),
   updateUserStatus: (id: number, status: string) =>
     request<boolean>(`/admin/users/${id}/status`, {
@@ -248,12 +258,13 @@ export const api = {
     request<Page<PushCampaign>>("/admin/push/campaigns", { query }),
   pushCampaign: (id: number) =>
     request<PushCampaign>(`/admin/push/campaigns/${id}`),
-  sendPush: (body: PushAudienceBody & {
-    title?: string;
-    body: string;
-    url?: string;
-  }) =>
-    request<PushCampaign>("/admin/push/campaigns", { method: "POST", body }),
+  sendPush: (
+    body: PushAudienceBody & {
+      title?: string;
+      body: string;
+      url?: string;
+    },
+  ) => request<PushCampaign>("/admin/push/campaigns", { method: "POST", body }),
 
   celebrities: () => request<Celebrity[]>("/admin/celebrities"),
   createCelebrity: (body: CelebrityInput) =>

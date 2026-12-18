@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AccessEnvironments } from "@/components/AccessEnvironments";
 import { BarChart } from "@/components/BarChart";
+import { BehaviorFunnel } from "@/components/BehaviorFunnel";
 import { LatestBriefingCard } from "@/components/Briefing";
 import { CampaignTraffic } from "@/components/CampaignTraffic";
 import { MemberRetention } from "@/components/MemberRetention";
@@ -19,11 +20,28 @@ import {
 import { api } from "@/lib/api";
 import {
   formatNumber,
+  formatPercent,
   formatWon,
   kstDate,
   SUBSCRIPTION_STATUS,
   USER_STATUS,
 } from "@/lib/format";
+
+/** `part / whole` as a 0–1 rate, or null when there is no whole. */
+function rate(part: number, whole: number): number | null {
+  return whole > 0 ? part / whole : null;
+}
+
+function percentText(value: number | null): string {
+  return value === null ? "-" : formatPercent(value);
+}
+
+/** 결제율: 들어온 고객 중 결제한 고객 */
+const paymentRate = (d: { payingCustomers: number; activeCustomers: number }) =>
+  rate(d.payingCustomers, d.activeCustomers);
+/** 회원전환율: 새로 생긴 계정 중 회원이 된 계정 */
+const memberConversion = (d: { members: number; guests: number }) =>
+  rate(d.members, d.members + d.guests);
 
 export default function DashboardPage() {
   const [range, setRange] = useState({ from: kstDate(29), to: kstDate() });
@@ -59,12 +77,22 @@ export default function DashboardPage() {
       {error && <ErrorBox error={error} />}
       {data && (
         <div className="space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             <Stat
               emphasis
               label="결제 금액"
               value={formatWon(data.total.amountKrw)}
               hint={`${formatNumber(data.total.payments)}건 · 환불 ${formatWon(data.total.refundedKrw)}`}
+            />
+            <Stat
+              label="결제율"
+              value={percentText(paymentRate(data.total))}
+              hint={`활성 고객 ${formatNumber(data.total.activeCustomers)}명 중 ${formatNumber(data.total.payingCustomers)}명 결제`}
+            />
+            <Stat
+              label="회원전환율"
+              value={percentText(memberConversion(data.total))}
+              hint={`신규 ${formatNumber(data.total.members + data.total.guests)}명 중 ${formatNumber(data.total.members)}명 회원`}
             />
             <Stat
               label="신규 회원"
@@ -92,6 +120,10 @@ export default function DashboardPage() {
                 결제 {formatWon(today.amountKrw)} · {today.payments}건
               </span>
               <span className="text-ink-sub">
+                결제율 {percentText(paymentRate(today))} · 회원전환율{" "}
+                {percentText(memberConversion(today))}
+              </span>
+              <span className="text-ink-sub">
                 신규 회원 {today.members} · 게스트 {today.guests}
               </span>
               <span className="text-ink-sub">
@@ -110,11 +142,38 @@ export default function DashboardPage() {
                 format={formatWon}
               />
             </ChartCard>
+            <ChartCard title="결제율">
+              <BarChart
+                data={data.series.map((d) => ({
+                  label: d.day,
+                  value: paymentRate(d) ?? 0,
+                }))}
+                format={formatPercent}
+              />
+            </ChartCard>
+            <ChartCard title="회원전환율">
+              <BarChart
+                data={data.series.map((d) => ({
+                  label: d.day,
+                  value: memberConversion(d) ?? 0,
+                }))}
+                format={formatPercent}
+              />
+            </ChartCard>
             <ChartCard title="신규 회원">
               <BarChart
                 data={data.series.map((d) => ({
                   label: d.day,
                   value: d.members,
+                }))}
+                format={(v) => `${v}명`}
+              />
+            </ChartCard>
+            <ChartCard title="활성 고객">
+              <BarChart
+                data={data.series.map((d) => ({
+                  label: d.day,
+                  value: d.activeCustomers,
                 }))}
                 format={(v) => `${v}명`}
               />
@@ -148,6 +207,7 @@ export default function DashboardPage() {
         </div>
       )}
       <div className="mt-5 space-y-5">
+        <BehaviorFunnel range={range} includeTest={includeTest} />
         <AccessEnvironments range={range} />
         <CampaignTraffic range={range} />
         <UserInsightsCard />
