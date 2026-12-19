@@ -120,6 +120,11 @@ export default function FeedbackPage() {
         }
       />
 
+      <div className="mb-4 rounded-xl bg-[#fff4de] px-4 py-3 text-sm text-[#a56b10]">
+        <b>비활성화됨</b> · 2026-12-18부터 앱에서 피드백 창을 띄우지 않습니다.
+        아래는 그전까지 받은 기록입니다.
+      </div>
+
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           emphasis
