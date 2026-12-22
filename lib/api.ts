@@ -29,6 +29,7 @@ import type {
   Page,
   PointTransaction,
   PromoRow,
+  ShareSummary,
   Purchase,
   PushAudience,
   VisitorFunnel,
@@ -236,6 +237,9 @@ export const api = {
 
   promoSummary: (query: Query) =>
     request<{ rows: PromoRow[] }>("/admin/promo-events/summary", { query }),
+
+  shareSummary: (query: Query) =>
+    request<ShareSummary>("/admin/share-events/summary", { query }),
 
   textSections: () =>
     request<Record<string, string[]>>("/admin/fortune-texts/sections"),

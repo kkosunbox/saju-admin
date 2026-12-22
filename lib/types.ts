@@ -472,6 +472,58 @@ export interface AiUsageSummary {
   rows: AiUsageSummaryRow[];
 }
 
+/** 무엇을 공유했는지 (카드 · 결과 링크 · 전체 풀이 링크 …) */
+export type ShareKind =
+  | "card"
+  | "link"
+  | "full_link"
+  | "invite"
+  | "profile_request"
+  | "app";
+/** 어떻게 공유했는지 (보냄 · 복사 · 저장) */
+export type ShareAction = "send" | "copy" | "save" | "pdf";
+
+/** 링크를 만든 수와, 그 링크가 지금까지 열린(궁합을 본) 횟수 */
+export interface ShareLinkUse {
+  links: number;
+  uses: number;
+}
+
+export interface ShareSummary {
+  total: { count: number; users: number };
+  /** 공유가 있던 날만 (KST) */
+  days: { date: string; count: number }[];
+  methods: {
+    kind: ShareKind;
+    action: ShareAction;
+    platform: string | null;
+    count: number;
+  }[];
+  contents: {
+    content: string;
+    count: number;
+    users: number;
+    card: number;
+    link: number;
+    fullLink: number;
+    send: number;
+    copy: number;
+    save: number;
+  }[];
+  links: { fullLink: ShareLinkUse; invite: ShareLinkUse };
+  recent: {
+    id: number;
+    userId: number | null;
+    userEmail: string | null;
+    content: string;
+    kind: ShareKind;
+    action: ShareAction;
+    platform: string | null;
+    guest: boolean;
+    createdAt: string;
+  }[];
+}
+
 export interface PromoRow {
   screen: string;
   item: string;

@@ -233,6 +233,61 @@ export function contentTitle(
   return contentKey;
 }
 
+/** 공유한 것 (saju-app services/share/trackShare.ts 의 ShareKind). */
+export const SHARE_KIND: Record<string, [string, Tone]> = {
+  card: ["카드 이미지", "blue"],
+  link: ["결과 링크", "green"],
+  full_link: ["전체 풀이 링크", "navy"],
+  invite: ["궁합 초대 링크", "amber"],
+  profile_request: ["생년월일 요청 링크", "gray"],
+  app: ["앱 소개 링크", "gray"],
+};
+
+/** 공유한 방법 (saju-app services/share/trackShare.ts 의 ShareAction). */
+export const SHARE_ACTION: Record<string, string> = {
+  send: "공유하기",
+  copy: "링크 복사",
+  save: "이미지 저장",
+  pdf: "PDF 저장",
+};
+
+/** 공유한 콘텐츠 (saju-app shareContentOf). */
+const SHARE_CONTENT: Record<string, string> = {
+  today: "오늘의 운세",
+  mbti: "찰떡 MBTI",
+  character: "사주 캐릭터",
+  star: "연예인 궁합",
+  talisman: "오늘의 부적",
+  "talisman-gift": "선물 부적",
+  compat: "궁합",
+  crush: "그 사람의 속마음",
+  pastlife: "전생 테스트",
+  daystem: "MBTI × 일간",
+  sinsal: "내 신살 보기",
+  elements: "내 오행 보기",
+  tarot: "오늘의 타로",
+  pet: "반려동물 궁합",
+  child: "우리 아이 사주",
+  spouse: "미래 배우자 리포트",
+  manual: "내 설명서",
+  life: "평생운 · 10년 대운",
+  saju: "상세 사주 해석",
+  love: "연애·결혼 운세",
+  money: "재물 운세",
+  career: "직업·적성 운세",
+  newyear: "신년운세",
+  monthly: "월별 상세운세",
+  lucky: "길일 찾기",
+  invite: "궁합 초대",
+  "profile-request": "생년월일 요청",
+  app: "앱 소개",
+};
+
+/** 공유한 콘텐츠 이름. 모르는 콘텐츠는 그대로 둔다. */
+export function shareContentTitle(content: string): string {
+  return SHARE_CONTENT[content] ?? content;
+}
+
 const SCREEN_TITLE: Record<string, string> = {
   "/": "홈",
   "/talks": "대화 기록",
