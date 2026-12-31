@@ -1077,7 +1077,7 @@ function Entitlements({ userId }: { userId: number }) {
                 <tr key={row.id}>
                   <td className="td" title={row.contentKey}>
                     {contentTitle("premium_reading", row.contentKey)}
-                    {/^(?:compat|crush|pet):\d+$/.test(row.contentKey) && (
+                    {/^(?:compat|crush|reunion|pet):\d+$/.test(row.contentKey) && (
                       <span className="ml-1.5 font-mono text-xs text-ink-mute">
                         #{row.contentKey.split(":")[1]}
                       </span>

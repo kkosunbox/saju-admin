@@ -146,6 +146,7 @@ const CONTENT_TITLE: Record<string, string> = {
   saju: "상세 사주 해석",
   life: "평생운 · 10년 대운",
   spouse: "미래 배우자 리포트",
+  gwiin: "귀인운",
   manual: "내 설명서",
   "bundle:life": "인생 패키지",
   consult: "운알톡",
@@ -210,6 +211,7 @@ export function contentTitle(
   if (!arg) {
     if (kind === "lucky") return "길일 찾기";
     if (kind === "crush") return "그 사람의 속마음";
+    if (kind === "reunion") return "재회운";
     if (kind === "compat") return "심층 궁합";
     if (kind === "pet") return "반려동물 궁합";
     if (kind === "child") return "우리 아이 사주";
@@ -228,6 +230,7 @@ export function contentTitle(
   }
   if (kind === "compat") return "심층 궁합";
   if (kind === "crush") return "그 사람의 속마음";
+  if (kind === "reunion") return "재회운";
   if (kind === "pet") return "반려동물 궁합";
   if (kind === "child") return "우리 아이 사주";
   return contentKey;
@@ -261,6 +264,7 @@ const SHARE_CONTENT: Record<string, string> = {
   "talisman-gift": "선물 부적",
   compat: "궁합",
   crush: "그 사람의 속마음",
+  reunion: "재회운",
   pastlife: "전생 테스트",
   daystem: "MBTI × 일간",
   sinsal: "내 신살 보기",
@@ -269,6 +273,7 @@ const SHARE_CONTENT: Record<string, string> = {
   pet: "반려동물 궁합",
   child: "우리 아이 사주",
   spouse: "미래 배우자 리포트",
+  gwiin: "귀인운",
   manual: "내 설명서",
   life: "평생운 · 10년 대운",
   saju: "상세 사주 해석",
@@ -314,6 +319,7 @@ const SCREEN_TITLE: Record<string, string> = {
   "/character": "사주 캐릭터",
   "/talisman": "오늘의 부적",
   "/spouse": "미래 배우자 리포트",
+  "/gwiin": "귀인운",
   "/manual": "내 설명서",
   "/past-life": "전생 테스트",
   "/day-stem": "MBTI × 일간",
@@ -405,7 +411,9 @@ const CHAT_SUGGEST_TITLE: Record<string, string> = {
   "theme-money": "재물 운세",
   "theme-career": "직업·적성 운세",
   crush: "그 사람의 속마음",
+  reunion: "재회운",
   spouse: "미래 배우자 리포트",
+  gwiin: "귀인운",
   manual: "내 설명서",
   lucky: "길일 찾기",
   life: "평생운 · 10년 대운",
@@ -540,6 +548,13 @@ const STEP_TITLE: Record<string, Record<string, string>> = {
     mine: "나의 배우자 운",
     timing: "언제 만날까요",
   },
+  gwiin: {
+    who: "나의 귀인",
+    stars: "귀인의 별",
+    timing: "귀인이 오는 때",
+    where: "만날 자리 · 가짜 귀인",
+    call: "귀인을 부르는 법",
+  },
   manual: {
     know: "먼저 알아 둘 것",
     daily: "평소에, 말을 건넬 때",
@@ -580,6 +595,13 @@ const STEP_TITLE: Record<string, Record<string, string>> = {
     together: "함께 지내는 법",
   },
   crush: { heart: "그 사람의 마음", approach: "다가가는 법" },
+  reunion: {
+    heart: "그 사람의 지금 마음",
+    breakup: "헤어진 이유",
+    timing: "문이 열리는 때",
+    plan: "재회 달력",
+    choice: "다시 만나도 될까",
+  },
 };
 
 const CONSULT_STEP: Record<string, string> = {
