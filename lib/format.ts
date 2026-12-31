@@ -362,6 +362,10 @@ const ACTION_TITLE: Record<string, string> = {
   chat_source_open: "운알톡 → 대화를 시작한 화면 열기",
   chat_cost_subscribe: "운알톡 메시지 비용 안내 → 구독하기",
   fortune_signup_shown: "가입 안내 창 뜸",
+  // 홈 신년 할인 창 (saju-app HomeSaleDialog)
+  home_sale_shown: "홈 할인 창 뜸",
+  home_sale_close: "홈 할인 창 → 닫기",
+  home_sale_hide: "홈 할인 창 → 오늘 하루 보지 않기",
   unlock_charge_first_pack: "결제 창 → 첫 충전 1+1 상품 고름",
   unlock_charge_small_pack: "결제 창 → 1+1 대신 작은 상품 고름",
   unlock_charge_pack: "결제 창 → 충전 상품 고름",
